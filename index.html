@@ -1335,26 +1335,6 @@
       font-size: 1rem;
       line-height: 1.75;
     }
-    .hero-signal {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
-      margin: 22px 0 26px;
-    }
-    .hero-signal span {
-      display: grid;
-      gap: 3px;
-      padding: 13px 11px;
-      border: 1px solid rgba(232, 189, 99, .24);
-      border-radius: 11px;
-      background: rgba(255, 250, 241, .07);
-    }
-    .hero-signal strong {
-      color: #f2ce82;
-      font-size: 1.25rem;
-      line-height: 1;
-    }
-    .hero-signal small { color: rgba(255, 250, 241, .68); font-size: .67rem; }
     .hero-actions {
       display: grid;
       grid-template-columns: auto 1fr;
@@ -1651,8 +1631,6 @@
       .brand-blessing { display: none; }
       .hero-copy { padding: 28px 23px; border-radius: 18px; }
       .hero-copy h1 { font-size: clamp(2.15rem, 12vw, 3.15rem); }
-      .hero-signal { gap: 6px; }
-      .hero-signal span { padding: 11px 8px; }
       .hero-actions { grid-template-columns: 1fr; }
       .hero-actions .button { width: 100%; }
       .forecast { padding: 20px; }
@@ -1684,11 +1662,6 @@
         <p class="eyebrow">OFFICIAL DATA · LOTTO 6/49</p>
         <h1><span class="accent">大樂透</span>數據分析室</h1>
         <p>以台彩公開歷史資料為基礎，融合頻率、遺漏、分布與多模型交叉評分；所有結果可檢核，預測不保證。</p>
-        <div class="hero-signal" aria-label="分析摘要">
-          <span><strong>49</strong><small>完整號碼</small></span>
-          <span><strong>12</strong><small>分析技術</small></span>
-          <span><strong>10</strong><small>候選組合</small></span>
-        </div>
         <div class="hero-actions">
           <button id="refresh" class="button" type="button"><span aria-hidden="true">↻</span> 立即同步資料</button>
           <label for="windowSelect" class="subtle">分析範圍</label>
