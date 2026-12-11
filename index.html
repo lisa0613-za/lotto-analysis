@@ -1,0 +1,2845 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f3e8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t1kEywzULchpuFQJryIaxaxorQCoMubefarwlH092+s='; script-src-attr 'none'; style-src 'sha256-IVZgmlFxlz8YN5dWNfAjZq0uF8T6cAMI1l9ZEBvqQrU=' 'sha256-xqfICA33JaPt2y3g5txWxfOxzK1Six60J519k/cK2Qc=' 'sha256-KHDMgrcph2tiJbCPpFuXfRbKfKGjWCDGHrQCpQAAPNE=' 'sha256-vkRwYyV/k7ya9dAjJhj4kZ7LgGrfwALMijdeZri7txU='; style-src-attr 'unsafe-inline'; connect-src https://api.taiwanlottery.com; img-src 'self'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()">
+  <title>樂透數據分析室・大樂透趨勢</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", "Noto Sans TC", system-ui, sans-serif;
+      color: #173a2b;
+      background: #f3f8f3;
+      font-synthesis: none;
+      --panel: #ffffff;
+      --line: rgba(34, 105, 70, .18);
+      --muted: #668071;
+      --cyan: #16784c;
+      --purple: #aa7922;
+      --green: #2a9a64;
+      --gold: #d3a33c;
+      --red: #bd4438;
+    }
+    body.celebration-open { overflow: hidden; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 12% 0%, #d7eddd 0, transparent 38%),
+        radial-gradient(ellipse at 92% 17%, #faedce 0, transparent 34%),
+        #f3f8f3;
+    }
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      background-image: linear-gradient(#1b69440a 1px, transparent 1px), linear-gradient(90deg, #1b69440a 1px, transparent 1px);
+      background-size: 44px 44px;
+      content: "";
+      mask-image: linear-gradient(to bottom, black, transparent 78%);
+    }
+    main { width: min(1180px, calc(100% - 36px)); margin: 0 auto; padding: 28px 0 64px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 48px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: .9rem; font-weight: 800; letter-spacing: .12em; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid #d3a33c88;
+      border-radius: 12px;
+      color: #b47e13;
+      background: linear-gradient(145deg, #fff8df, #f8e9ba);
+      box-shadow: 0 0 26px #d3a33c2c;
+    }
+    .live { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: .82rem; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px #2a9a6480; }
+    h1, h2, p { margin-top: 0; }
+    h1 { max-width: 760px; margin-bottom: 14px; font-size: clamp(2.2rem, 6vw, 4.4rem); line-height: 1.08; letter-spacing: -.045em; }
+    h2 { margin-bottom: 7px; font-size: 1rem; letter-spacing: .02em; }
+    p { line-height: 1.65; }
+    .eyebrow { margin-bottom: 14px; color: #218150; font-size: .76rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); align-items: center; gap: 40px; margin-bottom: 30px; }
+    .hero-copy { padding: 18px 0; }
+    .hero-copy p { max-width: 640px; color: var(--muted); }
+    .accent { color: #b77f18; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 44px;
+      padding: 0 17px;
+      border: 1px solid #b98a2c;
+      border-radius: 9px;
+      color: #fffdf5;
+      background: linear-gradient(100deg, #176b45, #218854);
+      box-shadow: 0 5px 20px #176b4530, inset 0 1px #ffffff50;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .button:hover { filter: brightness(1.08); }
+    .button:disabled { opacity: .65; cursor: wait; }
+    .window-select {
+      min-height: 44px;
+      padding: 0 34px 0 12px;
+      border: 1px solid #b6d2bf;
+      border-radius: 9px;
+      color: #24513a;
+      background: #fff;
+      font: inherit;
+    }
+    .forecast, .panel, .stat {
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, #ffffff, #f8fbf6);
+      box-shadow: 0 14px 36px #214a2b12, inset 0 1px #ffffff;
+      backdrop-filter: blur(12px);
+    }
+    .forecast { position: relative; overflow: hidden; padding: 25px; border-radius: 18px; }
+    .forecast::after { position: absolute; top: -90px; right: -80px; width: 220px; height: 220px; border: 1px solid #d3a33c38; border-radius: 50%; box-shadow: 0 0 0 24px #d3a33c0c, 0 0 0 52px #d3a33c08; content: ""; pointer-events: none; }
+    .forecast-title, .panel-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .forecast-title { position: relative; z-index: 1; margin-bottom: 24px; }
+    .forecast h2 { font-size: 1.05rem; }
+    .tag { padding: 5px 9px; border: 1px solid #d3a33c70; border-radius: 99px; color: #91620d; background: #fff7df; font-size: .7rem; white-space: nowrap; }
+    .balls { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 20px; }
+    .ball {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid #d8b45d;
+      border-radius: 50%;
+      color: #fffdf5;
+      background: radial-gradient(circle at 35% 25%, #31855d, #176b45 75%);
+      box-shadow: 0 3px 12px #176b4533, inset 0 1px #ffffff70;
+      font-size: .94rem;
+      font-weight: 800;
+    }
+    .forecast-note, .muted, .subtle { color: var(--muted); }
+    .forecast-note { position: relative; z-index: 1; margin: 0; font-size: .79rem; }
+    .notice { margin: 20px 0 26px; padding: 13px 15px; border: 1px solid #bd443844; border-radius: 10px; color: #814139; background: #fff4ed; font-size: .82rem; }
+    .notice strong { color: var(--red); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-bottom: 18px; }
+    .stat { min-height: 104px; padding: 17px; border-radius: 12px; }
+    .stat-label { display: block; color: var(--muted); font-size: .76rem; }
+    .stat strong { display: block; margin-top: 10px; color: #176b45; font-size: 1.28rem; }
+    .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .panel { min-width: 0; padding: 21px; border-radius: 14px; }
+    .panel-heading { margin-bottom: 20px; }
+    .panel-heading p { margin: 4px 0 0; color: var(--muted); font-size: .77rem; }
+    .status { max-width: 48%; color: var(--muted); font-size: .75rem; text-align: right; }
+    .rank-list { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .rank-title { margin-bottom: 9px; color: var(--muted); font-size: .75rem; }
+    .rank-items { color: #264e39; font-size: .86rem; line-height: 2; }
+    .hot { color: var(--red); }
+    .cold { color: #87600f; }
+    .meter-list { display: grid; gap: 9px; }
+    .meter-row { display: grid; grid-template-columns: 27px 1fr 30px; align-items: center; gap: 9px; color: var(--muted); font-size: .75rem; }
+    .meter { height: 7px; overflow: hidden; border-radius: 5px; background: #e7eee8; }
+    .meter span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #1b754d, #d6aa48); }
+    .pair-list { display: grid; gap: 10px; }
+    .pair-row { display: flex; justify-content: space-between; align-items: center; padding-bottom: 9px; border-bottom: 1px solid #e7eee8; color: var(--muted); font-size: .83rem; }
+    .pair-row strong { color: #176b45; font-weight: 650; }
+    .distribution { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .distribution-item { padding: 12px; border: 1px solid #e3ebe3; border-radius: 9px; background: #f6faf6; }
+    .distribution-item span { display: block; color: var(--muted); font-size: .72rem; }
+    .distribution-item strong { display: block; margin-top: 7px; font-size: 1rem; }
+    .mixing-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 15px; }
+    .histogram { display: grid; gap: 7px; }
+    .histogram-title { margin-bottom: 2px; color: #355a43; font-size: .72rem; font-weight: 750; }
+    .histogram-row { display: grid; grid-template-columns: 39px 1fr 28px; align-items: center; gap: 5px; color: var(--muted); font-size: .65rem; }
+    .history-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 9px; margin-bottom: 14px; }
+    .history-controls label { display: grid; gap: 4px; color: var(--muted); font-size: .7rem; }
+    .history-controls input { width: 145px; min-height: 36px; padding: 0 8px; border: 1px solid #c9d9cb; border-radius: 7px; color: #24513a; background: #fff; font: inherit; }
+    .history-controls input[type="date"] { width: 138px; }
+    .small-button { min-height: 36px; padding: 0 11px; border: 1px solid #b6d2bf; border-radius: 7px; color: #176b45; background: #fff; font: inherit; cursor: pointer; }
+    .small-button:hover { background: #eef7ef; }
+    .history-pager { display: flex; justify-content: flex-end; align-items: center; gap: 9px; margin-top: 12px; color: var(--muted); font-size: .75rem; }
+    .history-pager button:disabled { opacity: .45; cursor: not-allowed; }
+    .number-board-panel, .privacy-panel { grid-column: 1 / -1; }
+    .number-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+    .number-tile { min-width: 0; padding: 7px 3px; border: 1px solid #dce8dc; border-radius: 8px; color: #28523a; text-align: center; background: #f3f8f2; cursor: pointer; }
+    .number-tile:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .number-tile.selected { border: 2px solid #c6972e; box-shadow: 0 0 0 2px #d3a33c24; }
+    .number-tile strong, .number-tile small { display: block; }
+    .number-tile strong { font-size: .84rem; }
+    .number-tile small { margin-top: 3px; color: #526e5a; font-size: .58rem; line-height: 1.2; }
+    .heat-0 { background: #f2f7ef; }
+    .heat-1 { background: #e6f2e3; }
+    .heat-2 { background: #fff2d6; }
+    .heat-3 { background: #fae4db; }
+    .selection-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 14px; }
+    .selection-count { margin-right: auto; color: #486950; font-size: .8rem; }
+    .coverage-result { margin-top: 12px; padding: 13px; border: 1px solid #ead8a8; border-radius: 9px; color: #66501e; background: #fff9e9; font-size: .82rem; line-height: 1.55; }
+    .privacy-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px 22px; margin: 0; padding-left: 18px; color: #526e5a; font-size: .78rem; line-height: 1.6; }
+    .backtest { grid-column: 1 / -1; }
+    .backtest-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .backtest-stat { padding: 14px; border: 1px solid #e3ebe3; border-radius: 9px; background: #f6faf6; }
+    .backtest-stat span { display: block; color: var(--muted); font-size: .72rem; }
+    .backtest-stat strong { display: block; margin-top: 8px; color: #176b45; font-size: 1.15rem; }
+    .backtest-note { margin: 14px 0 0; color: var(--muted); font-size: .74rem; }
+    .history { grid-column: 1 / -1; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #e7eee8; text-align: left; font-size: .78rem; }
+    th { color: var(--muted); font-weight: 600; }
+    td { color: #264e39; }
+    .number-text { color: #176b45; letter-spacing: .07em; }
+    .history-ball { display: inline-grid; place-items: center; width: 25px; height: 25px; margin-right: 3px; border: 1px solid #d6ba72; border-radius: 50%; color: #fffdf5; background: #176b45; font-size: .68rem; font-weight: 750; letter-spacing: 0; }
+    .special { color: #a96d12; }
+    .footer { margin-top: 22px; color: #718679; font-size: .73rem; line-height: 1.7; }
+    .error { color: #ff9b9b; }
+    .loading { animation: pulse 1.4s ease-in-out infinite alternate; }
+    @keyframes pulse { from { opacity: .55; } to { opacity: 1; } }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; gap: 13px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      main { width: min(100% - 24px, 1180px); padding-top: 18px; }
+      header { margin-bottom: 24px; }
+      .brand { font-size: .72rem; }
+      .hero { gap: 14px; }
+      .dashboard { grid-template-columns: 1fr; }
+      .backtest { grid-column: auto; }
+      .backtest-grid { grid-template-columns: repeat(2, 1fr); }
+      .number-board-panel, .privacy-panel { grid-column: auto; }
+      .mixing-charts { grid-template-columns: 1fr; }
+      .privacy-list { grid-template-columns: 1fr; }
+      .history { grid-column: auto; }
+      .status { max-width: 55%; }
+      .panel { padding: 17px; }
+      .number-grid { gap: 5px; }
+      .number-tile { padding: 6px 1px; }
+    }
+  </style>
+  <style>
+    :root {
+      color-scheme: dark;
+      color: #f7f1df;
+      background: #100e1a;
+      --panel: #1b1828;
+      --line: #ffffff20;
+      --muted: #bbb3cb;
+      --cyan: #f0c66c;
+      --purple: #c2a8ff;
+      --green: #64ddb1;
+      --gold: #f5c45d;
+      --red: #ff7d78;
+    }
+    body {
+      color: #f7f1df;
+      background:
+        radial-gradient(ellipse at 10% 12%, #41305a 0, transparent 34%),
+        radial-gradient(ellipse at 94% 7%, #654324 0, transparent 28%),
+        radial-gradient(ellipse at 55% 78%, #1a3043 0, transparent 44%),
+        #100e1a;
+    }
+    body::before {
+      background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+      mask-image: linear-gradient(to bottom, black, transparent 90%);
+    }
+    main { width: min(1240px, calc(100% - 40px)); padding-top: 24px; }
+    header { margin-bottom: 30px; }
+    .brand { color: #ffe5a7; letter-spacing: .08em; }
+    .brand-mark {
+      border-color: #ffe097;
+      border-radius: 50%;
+      color: #fff7dd;
+      background: radial-gradient(circle at 34% 26%, #fff8cc, #d99536 58%, #713f20);
+      box-shadow: 0 0 24px #f4c35d60, inset 0 2px 6px #ffffff90;
+      font-size: .66rem;
+    }
+    .live { color: #d3cbdf; }
+    h1 { font-size: clamp(2.4rem, 5vw, 4.7rem); }
+    h2 { color: #fff3d4; }
+    .eyebrow { color: #f2c65f; }
+    .hero { grid-template-columns: minmax(280px, .82fr) minmax(0, 1.18fr); gap: 28px; margin-bottom: 20px; }
+    .hero-copy { align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: 28px; border: 1px solid #ffffff1c; border-radius: 20px; background: linear-gradient(145deg, #211c31d9, #171526e8); box-shadow: 0 20px 60px #0005; }
+    .hero-copy p { color: #c6bfd1; }
+    .accent { color: #ffd269; }
+    .button {
+      border-color: #ffe097;
+      color: #311d10;
+      background: linear-gradient(110deg, #f8d77e, #d9913c);
+      box-shadow: 0 7px 24px #d9913c40, inset 0 1px #ffffffa0;
+    }
+    .window-select, .history-controls input {
+      border-color: #ffffff2a;
+      color: #f7f1df;
+      background: #211e2d;
+    }
+    .subtle { color: #d1c7d7; }
+    .forecast, .panel, .stat {
+      border-color: #ffffff20;
+      color: #f7f1df;
+      background: linear-gradient(145deg, #211e30f5, #171522f5);
+      box-shadow: 0 18px 48px #0005, inset 0 1px #ffffff0b;
+    }
+    .forecast { padding: 28px; border-radius: 22px; }
+    .forecast::after { border-color: #f4c35d55; box-shadow: 0 0 0 24px #f4c35d12, 0 0 0 52px #f4c35d09; }
+    .forecast h2 { font-size: 1.25rem; }
+    .balls { gap: 8px; }
+    .tag { border-color: #f2c65f70; color: #ffe3a2; background: #f2c65f17; }
+    .ball {
+      width: 52px;
+      height: 52px;
+      border: 1px solid #ffe59a;
+      color: #35220d;
+      background: radial-gradient(circle at 32% 24%, #fffbe5, #f2c45b 52%, #a96528 100%);
+      box-shadow: 0 5px 16px #e4a94755, inset 0 2px 5px #ffffffc9;
+      font-size: 1rem;
+    }
+    .forecast-note, .muted, .subtle { color: #bdb5cb; }
+    .notice { border-color: #f0bc6840; color: #f2d9a8; background: #a26b2418; }
+    .notice strong { color: #ffd16d; }
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0 22px; }
+    .stat { min-height: 96px; padding: 16px 18px; border-radius: 14px; }
+    .stat-label { color: #b9b1c8; }
+    .stat strong { color: #ffe08a; }
+    .stat small { display: block; margin-top: 5px; color: #c0b9cc; font-size: .7rem; }
+    .dashboard { gap: 17px; }
+    .panel { padding: 22px; border-radius: 17px; }
+    .panel-heading p, .status, .rank-title, .meter-row, .histogram-row { color: #bdb5cb; }
+    .rank-items { color: #eee8f5; }
+    .hot { color: #ff9382; }
+    .cold { color: #f2c65f; }
+    .meter { background: #ffffff17; }
+    .meter span { background: linear-gradient(90deg, #a98bff, #f4c35d); }
+    .pair-row { border-color: #ffffff17; color: #c7bfd2; }
+    .pair-row strong { color: #ffe08a; }
+    .distribution-item, .backtest-stat { border-color: #ffffff16; background: #ffffff08; }
+    .distribution-item span, .backtest-stat span { color: #bdb5cb; }
+    .histogram-title { color: #f2d99c; }
+    .number-tile { border-color: #ffffff20; color: #fff2d6; background: #2b2638; }
+    .number-tile small { color: #c7bfd2; }
+    .number-tile.selected { border-color: #ffd36d; box-shadow: 0 0 0 2px #ffd36d35, 0 0 16px #ffd36d20; }
+    .heat-0 { background: #242233; }
+    .heat-1 { background: #283b3c; }
+    .heat-2 { background: #55432e; }
+    .heat-3 { background: #633b3a; }
+    .selection-count { color: #e7d9b4; }
+    .coverage-result { border-color: #f2c65f40; color: #f3dfb2; background: #f2c65f10; }
+    .small-button { border-color: #ffffff2c; color: #ffe1a0; background: #292536; }
+    .small-button:hover { background: #383247; }
+    .backtest-stat strong { color: #ffe08a; }
+    .history-controls label, th { color: #c5bdd0; }
+    .history-pager, .history-pager span { color: #c4bbd0; }
+    th, td, .pair-row { border-color: #ffffff17; }
+    td { color: #eee8f5; }
+    .number-text { color: #ffe08a; }
+    .history-ball { border-color: #ffe097; color: #39240d; background: radial-gradient(circle at 32% 24%, #fffbe5, #f2c45b 52%, #a96528); }
+    .special { color: #ffd078; }
+    .privacy-list { color: #c7bfd2; }
+    .privacy-list a { color: #ffe08a; }
+    .footer { color: #aaa1ba; }
+    .error { color: #ff9a94; }
+    .forecast-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 18px 0 8px; }
+    .animation-status { color: #c5bdd0; font-size: .75rem; }
+    .ball.rolling { color: #fff; background: radial-gradient(circle at 32% 24%, #c6b5ff, #6e55b5 58%, #362953); animation: ball-roll .42s ease-in-out infinite alternate; }
+    .ball.revealed { animation: ball-reveal .48s cubic-bezier(.2, .8, .25, 1.4) both; }
+    .celebration { position: relative; overflow: hidden; margin-top: 16px; padding: 17px; border: 1px solid #f4c35d66; border-radius: 14px; color: #ffedc2; background: linear-gradient(115deg, #743d34, #493351 65%, #26314f); animation: celebration-in .5s ease-out both; }
+    .celebration strong { display: block; margin-bottom: 5px; color: #ffe28c; font-size: 1rem; }
+    .celebration p { margin: 0; color: #f1dfc2; font-size: .78rem; }
+    .celebration .celebration-mark { float: right; margin-left: 12px; color: #ffd166; font-size: 1.8rem; animation: sparkle 1.3s ease-in-out infinite alternate; }
+    .floating-orbs { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+    .orb { position: absolute; width: 42px; height: 42px; border: 1px solid #ffe09877; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #fff9db, #d8973a 55%, #804421); box-shadow: 0 0 26px #e5ae4845, inset 0 2px 7px #ffffffa0; animation: orb-float 8s ease-in-out infinite alternate; }
+    .orb-one { top: 24%; left: 3%; }
+    .orb-two { top: 54%; right: 4%; width: 28px; height: 28px; animation-delay: -2s; }
+    .orb-three { bottom: 10%; left: 8%; width: 20px; height: 20px; animation-delay: -4s; }
+    @keyframes ball-roll { from { transform: rotate(-12deg) scale(.93); } to { transform: rotate(12deg) scale(1.05); } }
+    @keyframes ball-reveal { from { transform: translateY(12px) scale(.72); opacity: .25; } to { transform: translateY(0) scale(1); opacity: 1; } }
+    @keyframes celebration-in { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes sparkle { from { transform: rotate(-10deg) scale(.9); } to { transform: rotate(10deg) scale(1.08); } }
+    @keyframes orb-float { from { transform: translateY(0) rotate(0); } to { transform: translateY(-18px) rotate(18deg); } }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-copy { padding: 23px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      main { width: min(100% - 24px, 1240px); }
+      .forecast { padding: 20px; }
+      .forecast-title { align-items: flex-start; flex-direction: column; gap: 5px; }
+      .forecast-title h2 { font-size: 1.1rem; }
+      .ball { width: 42px; height: 42px; }
+      .hero-actions { gap: 9px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .number-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    :root {
+      --muted: #d3bfd7;
+      --line: #f5b2df2b;
+      --purple: #c58bff;
+      --pink: #ff91d2;
+      --gold: #f7d17c;
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 9% 10%, #542b70 0, transparent 33%),
+        radial-gradient(ellipse at 93% 8%, #74354f 0, transparent 31%),
+        radial-gradient(ellipse at 48% 74%, #2d2058 0, transparent 43%),
+        #130b20;
+    }
+    body::before {
+      background-image: linear-gradient(#f6c4ee09 1px, transparent 1px), linear-gradient(90deg, #f6c4ee09 1px, transparent 1px);
+    }
+    .brand { color: #ffe4ba; }
+    .brand-mark {
+      border: 1px solid #ffe4a3;
+      border-radius: 50% 50% 45% 45%;
+      color: #fff1bd;
+      background: radial-gradient(circle at 34% 26%, #ffefb2, #c73f65 44%, #64204e 78%);
+      box-shadow: 0 0 25px #ff8fc766, inset 0 2px 6px #ffffff90;
+      font-size: .85rem;
+    }
+    .brand-blessing {
+      margin-left: 2px;
+      padding: 4px 8px;
+      border: 1px solid #f4ca6b88;
+      border-radius: 99px;
+      color: #ffe1a0;
+      background: linear-gradient(100deg, #922d55, #51224f);
+      box-shadow: 0 0 14px #f4ca6b24;
+      font-size: .68rem;
+      letter-spacing: .05em;
+    }
+    h1 { text-shadow: 0 4px 28px #ed84d132; }
+    h2 { color: #fff0fb; }
+    .eyebrow { color: #ff9fdb; }
+    .accent { color: #ffafd9; }
+    .hero-copy {
+      border-color: #f5b2df30;
+      background: linear-gradient(145deg, #28163bf2, #1d142cf0);
+      box-shadow: 0 20px 60px #08040d80, inset 0 1px #fff2;
+    }
+    .hero-copy p { color: #dfcfe3; }
+    .button {
+      border-color: #ffe5a0;
+      color: #321332;
+      background: linear-gradient(110deg, #f8d783 0%, #ffaad8 52%, #d985ed 100%);
+      box-shadow: 0 7px 22px #ef84cf38, inset 0 1px #ffffffbc;
+      transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+    }
+    .button:hover:not(:disabled) {
+      filter: brightness(1.09);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px #ef84cf55, inset 0 1px #ffffffc9;
+    }
+    .button:active:not(:disabled) { transform: translateY(0) scale(.98); }
+    .button:focus-visible, .small-button:focus-visible, .number-tile:focus-visible, .window-select:focus-visible {
+      outline: 3px solid #ffb6df;
+      outline-offset: 3px;
+    }
+    .button:disabled { filter: saturate(.55); }
+    .window-select, .history-controls input {
+      border-color: #d6a5e55c;
+      color: #fff0fb;
+      background: #281a37;
+    }
+    .subtle, .muted, .forecast-note { color: #cdbbd6; }
+    .forecast, .panel, .stat {
+      border-color: #f5b2df33;
+      background: linear-gradient(145deg, #281c39f5, #1b1429f5);
+      box-shadow: 0 18px 48px #08040d70, inset 0 1px #ffffff10;
+    }
+    .forecast {
+      border-color: #f3c26b6b;
+      background:
+        radial-gradient(ellipse at 80% 8%, #9d47803c 0, transparent 42%),
+        linear-gradient(145deg, #2d1b40f7, #1c142bf7);
+    }
+    .forecast::after { border-color: #ffca6c55; box-shadow: 0 0 0 24px #fa83c513, 0 0 0 52px #f4c35d09; }
+    .tag { border-color: #f6ca7d80; color: #ffe5ae; background: #7d3b5c3a; }
+    .ball {
+      border-color: #fff0b0;
+      color: #40200d;
+      background: radial-gradient(circle at 32% 22%, #fffce2 0, #f9d56d 38%, #d99331 70%, #87502b 100%);
+      box-shadow: 0 5px 16px #f6c35970, inset 0 2px 5px #ffffffdf, 0 0 0 3px #f7d17c20;
+      text-shadow: 0 1px #fff8;
+    }
+    .stat-label, .stat small, .status, .rank-title, .meter-row, .histogram-row { color: #d3bfd7; }
+    .stat strong, .pair-row strong, .backtest-stat strong { color: #ffdf91; }
+    .notice { border-color: #f293c662; color: #f5dbe9; background: linear-gradient(100deg, #592543a8, #38234eaa); }
+    .notice strong { color: #ffc0e4; }
+    .meter { background: #ffffff19; }
+    .meter span { background: linear-gradient(90deg, #bd7df4, #ff91d2, #f7d17c); }
+    .pair-row, th, td { border-color: #f5b2df20; }
+    .pair-row, td, .rank-items { color: #efe1f1; }
+    .hot { color: #ff9eae; }
+    .cold { color: #e4aaff; }
+    .distribution-item, .backtest-stat { border-color: #f4b4df26; background: #ffffff09; }
+    .distribution-item span, .backtest-stat span, th { color: #cdbbd6; }
+    .histogram-title { color: #f3c8e7; }
+    .number-tile { border-color: #ebbae13d; color: #fff0fb; background: #352541; transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+    .number-tile:hover { border-color: #ffd87b; box-shadow: 0 5px 15px #e58bc22b; }
+    .number-tile.selected { border-color: #ffd87b; box-shadow: 0 0 0 2px #ffd87b50, 0 0 16px #ffd87b28; }
+    .number-tile small { color: #d2c1dc; }
+    .heat-0 { background: #2b2038; }
+    .heat-1 { background: #39284c; }
+    .heat-2 { background: #59374a; }
+    .heat-3 { background: #72404b; }
+    .small-button {
+      border-color: #e0b0e167;
+      color: #ffe3b2;
+      background: linear-gradient(110deg, #42284f, #36243f);
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    .small-button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: linear-gradient(110deg, #58335d, #473052);
+      box-shadow: 0 5px 14px #ed8dc230;
+    }
+    .small-button:active:not(:disabled) { transform: scale(.98); }
+    .selection-count, .coverage-result, .history-pager, .privacy-list, .footer { color: #d3bfd7; }
+    .coverage-result { border-color: #f2c65f4d; background: #f2c65f11; }
+    .history-controls label { color: #d3bfd7; }
+    .history-ball { border-color: #ffe59a; color: #43240e; background: radial-gradient(circle at 32% 22%, #fffce2, #f9d56d 55%, #ae692c); }
+    .special { color: #ffd078; }
+    .privacy-list a { color: #ffc1e1; }
+    .error { color: #ffadb6; }
+    .floating-orbs .orb {
+      display: grid;
+      place-items: center;
+      border-color: #ffe5a0;
+      color: #562746;
+      background: radial-gradient(circle at 32% 24%, #fff7cf, #f0c05a 58%, #b67532);
+      box-shadow: 0 0 26px #e5ae4860, inset 0 2px 7px #ffffffa0;
+      font-size: .66rem;
+      font-weight: 900;
+    }
+    .forecast-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 18px 0 8px; }
+    .animation-status { color: #decbe5; font-size: .75rem; }
+    .draw-machine {
+      position: relative;
+      overflow: hidden;
+      margin: 4px 0 14px;
+      padding: 11px;
+      border: 1px solid #ffd98270;
+      border-radius: 17px;
+      background: linear-gradient(145deg, #161224, #241831 62%, #321b34);
+      box-shadow: inset 0 0 28px #ed91d21b, 0 0 20px #f1bd5d13;
+    }
+    .machine-readout { display: flex; position: relative; z-index: 2; justify-content: space-between; align-items: center; gap: 10px; padding: 2px 4px 10px; color: #efc8e5; font-size: .68rem; letter-spacing: .06em; }
+    .machine-readout .machine-state { display: flex; align-items: center; gap: 6px; color: #ffdf91; }
+    .machine-lamp { width: 7px; height: 7px; border-radius: 50%; background: #8df0c0; box-shadow: 0 0 10px #8df0c0; }
+    .machine-sim-label { color: #dc9fd2; font-size: .61rem; }
+    .machine-window {
+      position: relative;
+      display: flex;
+      min-height: 100px;
+      overflow: hidden;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #f8d58b54;
+      border-radius: 12px;
+      background: radial-gradient(ellipse at center, #5e3b612e, transparent 60%), #120f1d;
+      box-shadow: inset 0 0 24px #a855a929;
+    }
+    .machine-orbit { position: absolute; top: 50%; left: 50%; width: 210px; height: 210px; border: 1px solid #ffc96e2a; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+    .machine-orbit::before, .machine-orbit::after { position: absolute; border: 1px solid #f291d22e; border-radius: 50%; content: ""; }
+    .machine-orbit::before { inset: 14px; }
+    .machine-orbit::after { inset: 30px; border-color: #ffdc8d24; }
+    .machine-window::before { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 17px, #ffffff08 18px 19px); content: ""; pointer-events: none; }
+    .machine-window::after { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 25%, #ffffff0a 50%, transparent 75%); content: ""; pointer-events: none; }
+    #forecastBalls { display: flex; min-height: 94px; margin: 0; align-items: center; justify-content: center; gap: 10px; }
+    #forecastBalls .ball { position: relative; z-index: 1; flex: 0 0 44px; }
+    .machine-progress { height: 3px; margin-top: 9px; overflow: hidden; border-radius: 9px; background: #ffffff15; }
+    .machine-progress span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ba7df3, #ff90d0, #ffdc7f); box-shadow: 0 0 10px #ff90d0; transition: width .22s ease-out; }
+    .machine-foot { display: flex; justify-content: space-between; gap: 12px; padding: 8px 3px 0; color: #bda9c9; font-size: .63rem; }
+    .draw-machine.drawing .machine-orbit { animation: machine-spin 1.4s linear infinite; border-color: #ffd77885; }
+    .draw-machine.drawing .machine-orbit::before { border-color: #ff8fd384; }
+    .draw-machine.drawing .machine-lamp { animation: lamp-pulse .48s ease-in-out infinite alternate; }
+    .draw-machine.drawing .machine-window { box-shadow: inset 0 0 32px #c770e64d, 0 0 18px #f7b3df2e; }
+    .ball.rolling { color: #fff8de; background: radial-gradient(circle at 32% 22%, #fff7d4, #e8a73c 50%, #b44373 100%); animation: ball-roll .28s ease-in-out infinite alternate; }
+    .ball.revealed { animation: ball-reveal .38s cubic-bezier(.2, .8, .25, 1.4) both; }
+    .celebration {
+      position: relative;
+      overflow: hidden;
+      margin-top: 16px;
+      padding: 17px;
+      border: 1px solid #f5d17b85;
+      border-radius: 14px;
+      color: #ffedf7;
+      background: linear-gradient(115deg, #7a2f60, #49305f 65%, #2a2850);
+      box-shadow: 0 0 24px #e989d22c, inset 0 1px #ffffff20;
+      animation: celebration-in .35s ease-out both;
+    }
+    .celebration strong { color: #ffe28c; }
+    .celebration p { color: #f3d9ec; }
+    @keyframes machine-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+    @keyframes lamp-pulse { to { opacity: .35; box-shadow: 0 0 2px #8df0c0; } }
+    @keyframes ball-roll { from { transform: translateY(-4px) rotate(-12deg) scale(.94); } to { transform: translateY(4px) rotate(12deg) scale(1.04); } }
+    @media (max-width: 600px) {
+      .brand { gap: 8px; }
+      .brand-blessing { display: none; }
+      .machine-readout { font-size: .6rem; }
+      .machine-foot { font-size: .58rem; }
+      #forecastBalls { gap: 7px; }
+      #forecastBalls .ball { flex-basis: 39px; width: 39px; height: 39px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .button, .small-button, .number-tile, .machine-progress span { transition: none; }
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 12% 8%, #fff8fb 0, transparent 31%),
+        radial-gradient(ellipse at 88% 15%, #ffe3a5 0, transparent 31%),
+        radial-gradient(ellipse at 88% 88%, #f8d3e2 0, transparent 36%),
+        linear-gradient(135deg, #f3bfd4 0%, #ffe9cc 52%, #f6cada 100%);
+    }
+    body::before {
+      background-image: linear-gradient(#a56d3512 1px, transparent 1px), linear-gradient(90deg, #a56d3512 1px, transparent 1px);
+    }
+    .brand { color: #56213f; }
+    .live { color: #59374d; }
+    .footer { color: #63485a; }
+    :root {
+      color-scheme: light;
+      color: #472b40;
+      background: #fff3f7;
+      --panel: #fffdfa;
+      --line: #ead4dc;
+      --muted: #796579;
+      --gold: #c49336;
+    }
+    body {
+      color: #472b40;
+      background:
+        radial-gradient(ellipse at 12% 8%, #fffafd 0, transparent 31%),
+        radial-gradient(ellipse at 88% 15%, #ffe6b7 0, transparent 31%),
+        radial-gradient(ellipse at 88% 88%, #f8dce7 0, transparent 36%),
+        linear-gradient(135deg, #f8d7e4 0%, #fff0d9 52%, #f8dce7 100%);
+    }
+    body::before { background-image: linear-gradient(#a56d3510 1px, transparent 1px), linear-gradient(90deg, #a56d3510 1px, transparent 1px); }
+    .brand { color: #56213f; }
+    .brand-mark { color: #7f294a; background: radial-gradient(circle at 34% 26%, #fffdf0, #f3cf75 48%, #e79ab5 84%); }
+    .brand-blessing { color: #754125; background: linear-gradient(100deg, #fff5d8, #ffe8ec); }
+    .live { color: #684e63; }
+    h1 { color: #482b43; }
+    h2 { color: #4b3048; }
+    .eyebrow { color: #a44270; }
+    .accent { color: #a15e23; }
+    .hero-copy {
+      border-color: #e7bfd0;
+      color: #4b3048;
+      background: linear-gradient(145deg, #fffafc, #fff1e0);
+      box-shadow: 0 18px 46px #8f536017, inset 0 1px #ffffff;
+    }
+    .hero-copy p { color: #735d70; }
+    .button {
+      border-color: #d3a24b;
+      color: #512e42;
+      background: linear-gradient(110deg, #ffe7a9, #f6c6d9);
+      box-shadow: 0 6px 19px #b6658722, inset 0 1px #ffffff;
+    }
+    .window-select, .history-controls input {
+      border-color: #e4c3d2;
+      color: #51384c;
+      background: #fffafd;
+    }
+    .subtle, .muted, .forecast-note { color: #786779; }
+    .forecast, .panel, .stat {
+      border-color: #e8ced9;
+      color: #4b3048;
+      background: linear-gradient(145deg, #fffefd, #fff5f5);
+      box-shadow: 0 14px 36px #88566b15, inset 0 1px #ffffff;
+    }
+    .forecast {
+      border-color: #e6ca8c;
+      background: radial-gradient(ellipse at 85% 4%, #fff0ce 0, transparent 40%), linear-gradient(145deg, #fffdfa, #fff4f4);
+    }
+    .forecast::after { border-color: #d5aa5e58; box-shadow: 0 0 0 24px #d5aa5e12, 0 0 0 52px #e7a9c512; }
+    .forecast h2 { color: #4b3048; }
+    .tag { border-color: #dec17c; color: #775222; background: #fff7e2; }
+    .ball {
+      border-color: #f0d182;
+      color: #51331a;
+      background: radial-gradient(circle at 32% 22%, #fffef2 0, #ffdf87 42%, #d99a3c 76%, #a96536 100%);
+      box-shadow: 0 4px 13px #d49f4a45, inset 0 2px 5px #ffffffdd;
+    }
+    .stat-label, .stat small, .status, .rank-title, .meter-row, .histogram-row { color: #786779; }
+    .stat strong, .pair-row strong, .backtest-stat strong { color: #875323; }
+    .notice { border-color: #e8c1cb; color: #694657; background: linear-gradient(100deg, #fff1f5, #fff5df); }
+    .notice strong { color: #9a3e65; }
+    .rank-items, .pair-row, td { color: #584454; }
+    .hot { color: #b94d62; }
+    .cold { color: #815b9d; }
+    .meter { background: #f0e2e8; }
+    .meter span { background: linear-gradient(90deg, #bd7da7, #e994ae, #d5a74e); }
+    .pair-row, th, td { border-color: #eadde3; }
+    .distribution-item, .backtest-stat { border-color: #eadde3; background: #fffaf7; }
+    .distribution-item span, .backtest-stat span, th { color: #786779; }
+    .histogram-title { color: #765543; }
+    .number-tile { border-color: #ead7df; color: #563e50; background: #fffaf8; }
+    .number-tile small { color: #806d7d; }
+    .number-tile.selected { border-color: #d0a34f; box-shadow: 0 0 0 2px #d0a34f30; }
+    .heat-0 { background: #fff8f8; }
+    .heat-1 { background: #f8e9f2; }
+    .heat-2 { background: #fff1d8; }
+    .heat-3 { background: #f7dce0; }
+    .small-button { border-color: #dfc5d1; color: #664354; background: linear-gradient(110deg, #fff9f9, #fff1df); }
+    .small-button:hover:not(:disabled) { background: linear-gradient(110deg, #ffedf5, #fff0d3); box-shadow: 0 5px 14px #b86f8722; }
+    .selection-count, .coverage-result, .history-pager, .privacy-list, .footer { color: #705c6e; }
+    .coverage-result { border-color: #e6d3a6; color: #67553b; background: #fff8e9; }
+    .history-controls label { color: #705c6e; }
+    .history-ball { border-color: #f0d182; color: #51331a; background: radial-gradient(circle at 32% 22%, #fffef2, #ffdf87 52%, #b77538); }
+    .special { color: #976523; }
+    .privacy-list a { color: #963c6c; }
+    .error { color: #a52e48; }
+    .animation-status { color: #766374; }
+    .draw-machine {
+      border-color: #e5ca8e;
+      background: linear-gradient(145deg, #fff7fa, #fff0da 62%, #f8e4ed);
+      box-shadow: inset 0 0 28px #d08ab018, 0 0 20px #e8b94f14;
+    }
+    .machine-readout { color: #6b5267; }
+    .machine-readout .machine-state { color: #705025; }
+    .machine-lamp { background: #53b587; box-shadow: 0 0 10px #53b58788; }
+    .machine-sim-label { color: #9a527a; }
+    .machine-window {
+      border-color: #e8d39f;
+      background: radial-gradient(ellipse at center, #f9e3ed 0, #fff8f0 63%, #f9f0e7 100%);
+      box-shadow: inset 0 0 24px #cf87a315;
+    }
+    .machine-orbit { border-color: #c4944d55; }
+    .machine-orbit::before { border-color: #c7749a50; }
+    .machine-orbit::after { border-color: #d3aa5b45; }
+    .machine-window::before { background: repeating-linear-gradient(0deg, transparent 0 17px, #a3695310 18px 19px); }
+    .machine-window::after { background: linear-gradient(110deg, transparent 25%, #ffffff65 50%, transparent 75%); }
+    .machine-progress { background: #e7dce2; }
+    .machine-progress span { background: linear-gradient(90deg, #cb80a5, #e995ad, #d7ad52); box-shadow: 0 0 10px #d291a8; }
+    .machine-foot { color: #816d7c; }
+    .machine-countdown {
+      position: absolute;
+      z-index: 4;
+      top: 50%;
+      left: 50%;
+      color: #a34a73;
+      font-size: clamp(3.2rem, 14vw, 5rem);
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 0 12px #fff, 0 0 30px #e6ac50, 0 3px 0 #f3d9b5;
+      transform: translate(-50%, -50%);
+      animation: countdown-pop .34s cubic-bezier(.2, .8, .2, 1) both;
+      pointer-events: none;
+    }
+    .draw-machine.drawing .machine-window { box-shadow: inset 0 0 32px #e5a0c135, 0 0 18px #e3b8634d; }
+    .draw-machine.drawing .machine-window::after { animation: scan-shine .8s linear infinite; }
+    .ball.rolling { color: #563319; background: radial-gradient(circle at 32% 22%, #fffbe2, #f2bf57 50%, #d7778e 100%); }
+    .celebration {
+      color: #4d3048;
+      background: linear-gradient(115deg, #fff9f7, #fff0df 55%, #fbe4ef);
+      box-shadow: 0 14px 42px #8a4c6b24, inset 0 1px #ffffff;
+    }
+    .celebration strong { color: #875323; }
+    .celebration p { color: #705b6e; }
+    #machineCountdown { color: #a34a73; text-shadow: 0 0 12px #fff, 0 0 30px #e6ac50, 0 3px 0 #f3d9b5; }
+    #celebration[hidden] { display: none !important; }
+    #celebration:not([hidden]) {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      display: grid;
+      overflow: hidden;
+      place-items: center;
+      margin: 0;
+      padding: 22px;
+      border: 0;
+      border-radius: 0;
+      background: radial-gradient(ellipse at center, #fff6eced, #e9c6d9f2 78%);
+      box-shadow: none;
+      backdrop-filter: blur(8px);
+      animation: overlay-in .35s ease-out both;
+    }
+    .celebration-card {
+      position: relative;
+      z-index: 2;
+      width: min(540px, 100%);
+      overflow: hidden;
+      padding: clamp(24px, 6vw, 42px);
+      border: 1px solid #d5ad60;
+      border-radius: 24px;
+      color: #563b50;
+      text-align: center;
+      background: radial-gradient(ellipse at 50% 0, #fff1c8 0, transparent 50%), linear-gradient(145deg, #fffefd, #fff0f3 60%, #fff6e2);
+      box-shadow: 0 0 0 5px #edc86a22, 0 22px 70px #84546b45, inset 0 1px #fff;
+      animation: winner-card-in .65s cubic-bezier(.18, .86, .3, 1.18) both;
+    }
+    .win-kicker { position: relative; z-index: 1; display: block; color: #a04d78; font-size: .67rem; font-weight: 850; letter-spacing: .22em; }
+    .celebration-card h2 { position: relative; z-index: 1; margin: 9px 0 8px; color: #8a512b; font-size: clamp(1.35rem, 5vw, 1.9rem); text-shadow: 0 0 22px #efca7345; }
+    .win-intro { position: relative; z-index: 1; margin: 0 0 18px; color: #775f70; font-size: .88rem; }
+    .win-balls { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 0 0 20px; }
+    .win-ball {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border: 1px solid #e8c96e;
+      border-radius: 50%;
+      color: #553719;
+      background: radial-gradient(circle at 32% 22%, #fffef1 0, #ffdf87 42%, #d99a3c 76%, #a96536 100%);
+      box-shadow: 0 4px 17px #d8a95448, inset 0 2px 5px #ffffffdd;
+      font-weight: 900;
+      animation: winner-ball-pop .5s cubic-bezier(.2, .8, .25, 1.4) both;
+    }
+    .win-ball:nth-child(2) { animation-delay: .06s; }
+    .win-ball:nth-child(3) { animation-delay: .12s; }
+    .win-ball:nth-child(4) { animation-delay: .18s; }
+    .win-ball:nth-child(5) { animation-delay: .24s; }
+    .win-ball:nth-child(6) { animation-delay: .3s; }
+    .win-disclaimer { position: relative; z-index: 1; display: grid; gap: 5px; padding: 12px; border: 1px solid #e8d29b; border-radius: 11px; color: #665340; background: #fff8e8; }
+    .win-disclaimer strong { color: #8b5329; font-size: .8rem; }
+    .win-disclaimer span { color: #6f5c69; font-size: .7rem; line-height: 1.55; }
+    .celebration-card .button { position: relative; z-index: 1; min-width: 170px; margin-top: 18px; }
+    .machine-window { min-height: 214px; align-items: stretch; }
+    .ball-hopper {
+      position: absolute;
+      z-index: 1;
+      top: 8px;
+      left: 50%;
+      width: min(360px, 92%);
+      height: 23px;
+      border: 2px solid #d3a658;
+      border-top-width: 3px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #fff8df, #f8d8e9);
+      box-shadow: inset 0 0 12px #fff, 0 0 14px #dfb75a33;
+      transform: translateX(-50%);
+    }
+    .ball-hopper::before { position: absolute; right: 12px; bottom: 4px; left: 12px; height: 2px; background: repeating-linear-gradient(90deg, #be8e42 0 7px, transparent 7px 12px); content: ""; }
+    .ball-hopper span { position: absolute; bottom: 1px; left: 50%; width: 6px; height: 6px; border-radius: 50%; background: #d78caa; box-shadow: 0 0 10px #d78caa; transform: translateX(-50%); }
+    .draw-slots { position: absolute; z-index: 1; bottom: 9px; left: 50%; display: flex; gap: 10px; transform: translateX(-50%); }
+    .draw-slots span { width: 44px; height: 44px; border: 1px dashed #c99f67a8; border-radius: 50%; background: #e8cda52b; box-shadow: inset 0 3px 8px #8d6a371f; }
+    #forecastBalls {
+      position: absolute;
+      z-index: 2;
+      bottom: 9px;
+      left: 50%;
+      width: max-content;
+      min-height: 44px;
+      flex-wrap: nowrap;
+      gap: 10px;
+      transform: translateX(-50%);
+    }
+    #forecastBalls .ball { flex: 0 0 44px; transition: opacity .15s ease; }
+    #forecastBalls .ball.pending { opacity: 0; transform: translateY(-130px) scale(.7); }
+    #forecastBalls .ball.dropping { opacity: 1; animation: lottery-ball-drop 1.15s cubic-bezier(.22, .72, .24, 1.15) both; }
+    .coin-rain { position: absolute; z-index: 3; inset: 0; overflow: hidden; visibility: hidden; opacity: 0; pointer-events: none; }
+    .draw-machine.money-raining .coin-rain { visibility: visible; opacity: 1; }
+    .coin-rain span {
+      position: absolute;
+      top: -34px;
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border: 2px solid #c78d32;
+      border-radius: 50%;
+      color: #82501c;
+      background: radial-gradient(circle at 32% 25%, #fff8c8, #f5ca55 64%, #cb8433);
+      box-shadow: 0 2px 8px #805a2455, inset 0 1px 3px #fff9b7;
+      font-size: .62rem;
+      font-weight: 900;
+      animation: money-fall 2.7s linear infinite;
+    }
+    .coin-rain span:nth-child(6n+1) { left: 4%; animation-delay: -.3s; }
+    .coin-rain span:nth-child(6n+2) { left: 21%; animation-delay: -1.5s; }
+    .coin-rain span:nth-child(6n+3) { left: 38%; animation-delay: -.8s; }
+    .coin-rain span:nth-child(6n+4) { left: 57%; animation-delay: -2.1s; }
+    .coin-rain span:nth-child(6n+5) { left: 75%; animation-delay: -1s; }
+    .coin-rain span:nth-child(6n) { left: 92%; animation-delay: -.5s; }
+    .coin-flood { position: absolute; z-index: 4; right: -5%; bottom: -5%; left: -5%; height: 0; overflow: hidden; border-top: 2px solid #f6d87a; border-radius: 0; background: repeating-linear-gradient(0deg, #d3ae6a 0 3px, #fff1ca 4px 14px, #c99e56 15px 17px, #f6e5b3 18px 29px); box-shadow: 0 -7px 20px #ecbe4b77; pointer-events: none; }
+    .draw-machine.coins-rising .coin-flood { animation: coin-flood-rise 6s cubic-bezier(.25, .65, .25, 1) both; }
+    .coin-flood span { position: absolute; top: -15px; width: 34px; height: 34px; border: 2px solid #b47c2d; border-radius: 50%; background: radial-gradient(circle at 32% 25%, #fff8c4, #eab94c 68%, #b77631); box-shadow: 0 0 9px #fff3a7; }
+    .coin-flood span:nth-child(1) { left: 4%; }
+    .coin-flood span:nth-child(2) { left: 17%; }
+    .coin-flood span:nth-child(3) { left: 30%; }
+    .coin-flood span:nth-child(4) { left: 43%; }
+    .coin-flood span:nth-child(5) { left: 56%; }
+    .coin-flood span:nth-child(6) { left: 69%; }
+    .coin-flood span:nth-child(7) { left: 82%; }
+    .coin-flood span:nth-child(8) { left: 95%; }
+    .gold-flash { position: absolute; z-index: 5; inset: 0; display: grid; visibility: hidden; place-items: center; color: #8a4c1d; background: radial-gradient(circle, #fffbe4 0, #ffe57bbf 25%, #ffc04d55 58%, transparent 78%); font-size: clamp(1.7rem, 7vw, 2.7rem); font-weight: 1000; letter-spacing: .16em; text-shadow: 0 2px #fff, 0 0 24px #fff4ad; opacity: 0; pointer-events: none; }
+    .draw-machine.gold-flashing .gold-flash { visibility: visible; animation: jackpot-flash 1s ease-out both; }
+    .draw-machine.money-raining .machine-window { box-shadow: inset 0 0 36px #f4c6567a, 0 0 22px #deb24954; }
+    .draw-machine.money-raining .ball { filter: drop-shadow(0 0 8px #fff3a5); }
+    .coin-rain span {
+      width: 66px;
+      height: 32px;
+      border: 1px solid #aa8747;
+      border-radius: 4px;
+      color: #69502c;
+      background: linear-gradient(135deg, #fff8df, #ead7aa 50%, #fff2d1);
+      box-shadow: 0 3px 8px #75572a40, inset 0 0 0 2px #ffffff90;
+      font-size: .52rem;
+      letter-spacing: -.03em;
+    }
+    .coin-flood { border-radius: 0; background: repeating-linear-gradient(0deg, #d3ae6a 0 3px, #fff1ca 4px 14px, #c99e56 15px 17px, #f6e5b3 18px 29px); }
+    .coin-flood span {
+      display: grid;
+      width: 66px;
+      height: 32px;
+      place-items: center;
+      border: 1px solid #aa8747;
+      border-radius: 4px;
+      color: #745a31;
+      background: linear-gradient(135deg, #fff8df, #ead7aa 50%, #fff2d1);
+      font-size: .52rem;
+      font-weight: 800;
+    }
+    .winner-heading { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #eadfcf; }
+    .celebration-card {
+      width: min(500px, 100%);
+      padding: clamp(24px, 5vw, 36px);
+      border-color: #dfcfad;
+      border-radius: 18px;
+      background: linear-gradient(155deg, #fffefd, #fff9f3 60%, #fff5ec);
+      box-shadow: 0 18px 56px #6c4b321f, inset 0 1px #fff;
+      animation-duration: .4s;
+    }
+    .celebration-card::before, .celebration-card::after { display: none; }
+    .win-kicker { color: #806b61; font-size: .65rem; letter-spacing: .14em; }
+    .win-stamp {
+      position: static;
+      padding: 4px 8px;
+      border-color: #e2d4bb;
+      border-radius: 20px;
+      color: #82683c;
+      background: #fffaf0;
+      box-shadow: none;
+      font-size: .6rem;
+      font-weight: 700;
+      transform: none;
+    }
+    .celebration-card h2 { margin: 0 0 8px; color: #674a35; font-size: clamp(1.35rem, 5vw, 1.8rem); text-shadow: none; }
+    .win-intro { color: #75665f; }
+    .win-ball {
+      border-color: #e6d3a2;
+      color: #66502d;
+      background: radial-gradient(circle at 32% 22%, #fffef7 0, #f4dfad 50%, #ddb96f 100%);
+      box-shadow: 0 3px 9px #8f713022, inset 0 1px 3px #ffffff;
+      animation: winner-ball-pop .35s ease-out both;
+    }
+    .win-disclaimer { border-color: #e6dcc9; color: #6a5a50; background: #fffaf2; }
+    .win-disclaimer strong { color: #755c39; font-weight: 750; }
+    .win-disclaimer span { color: #756961; }
+    .celebration-card .button { border-color: #ddc68b; background: linear-gradient(110deg, #fff0c8, #f6dce5); box-shadow: 0 4px 12px #856a3020; }
+    @keyframes countdown-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(.55); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+    @keyframes lottery-ball-drop { 0% { opacity: 0; transform: translateY(-150px) rotate(-240deg) scale(.72); } 68% { opacity: 1; transform: translateY(10px) rotate(30deg) scale(1.08); } 84% { transform: translateY(-6px) rotate(-9deg) scale(.97); } 100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); } }
+    @keyframes money-fall { 0% { transform: translateY(-5px) rotate(0); } 100% { transform: translateY(265px) rotate(540deg); } }
+    @keyframes coin-flood-rise { 0% { height: 0; } 100% { height: 92%; } }
+    @keyframes jackpot-flash { 0% { opacity: 0; transform: scale(.35); } 35% { opacity: 1; transform: scale(1.08); } 65% { opacity: .8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.4); } }
+    @keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes winner-card-in { from { opacity: 0; transform: translateY(28px) scale(.86); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes winner-ball-pop { from { opacity: 0; transform: translateY(14px) scale(.55) rotate(-12deg); } to { opacity: 1; transform: translateY(0) scale(1) rotate(0); } }
+    @keyframes scan-shine { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
+    @media (max-width: 480px) {
+      #celebration:not([hidden]) { padding: 14px; }
+      .celebration-card { padding: 30px 18px 22px; border-radius: 20px; }
+      .win-stamp { font-size: .57rem; }
+      .win-ball { width: 40px; height: 40px; }
+      .draw-slots, #forecastBalls { gap: 6px; }
+      .draw-slots span, #forecastBalls .ball { width: 38px; height: 38px; flex-basis: 38px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .machine-countdown, .celebration-card, .win-ball, .coin-rain span, .coin-flood, .gold-flash { animation: none !important; }
+    }
+  </style>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #22372f;
+      --ink-soft: #5f7069;
+      --jade: #176b4f;
+      --jade-deep: #0f4f3b;
+      --jade-pale: #e9f2ec;
+      --red: #9e3f35;
+      --red-pale: #f8ebe7;
+      --gold: #b9822f;
+      --gold-pale: #f4ead1;
+      --paper: #fbfaf6;
+      --panel: rgba(255, 255, 252, .93);
+      --line: rgba(35, 70, 58, .14);
+      --shadow: 0 18px 55px rgba(55, 72, 62, .09);
+    }
+    html { background: #f6f2e8; }
+    body {
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 4%, rgba(185, 130, 47, .12), transparent 28%),
+        radial-gradient(circle at 92% 8%, rgba(23, 107, 79, .10), transparent 30%),
+        linear-gradient(135deg, #faf8f1, #f4efe3);
+    }
+    body::before { display: none !important; }
+    main { width: min(1240px, calc(100% - 36px)); padding-top: 24px; }
+    header { margin-bottom: 38px; }
+    .brand { color: #263e35; font-size: .86rem; letter-spacing: .08em; }
+    .brand-mark {
+      width: 43px;
+      height: 43px;
+      border: 1px solid #d7b777;
+      border-radius: 50%;
+      color: #fff;
+      background: linear-gradient(145deg, #b95245, #8d332d);
+      box-shadow: 0 8px 22px rgba(142, 51, 45, .18);
+      font-family: serif;
+      font-size: 1.15rem;
+    }
+    .brand-blessing { padding-left: 12px; border-left: 1px solid #d9d2c4; color: #9d7645; font-size: .72rem; letter-spacing: .12em; }
+    .floating-orbs { display: none !important; }
+    .live { color: var(--ink-soft); }
+    .live-dot { background: #2b8a67; box-shadow: 0 0 0 4px rgba(43, 138, 103, .12); }
+    .hero { grid-template-columns: minmax(0, 1fr) minmax(390px, .9fr); gap: 54px; margin-bottom: 28px; }
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 32px;
+    }
+    .eyebrow { color: #a25348; font-size: .72rem; letter-spacing: .18em; }
+    h1 {
+      color: #1f332b;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-size: clamp(2.35rem, 4.3vw, 3.75rem);
+      font-weight: 850;
+      line-height: 1.02;
+      letter-spacing: -.055em;
+      white-space: nowrap;
+    }
+    .accent { color: var(--jade); }
+    .hero-copy p:not(.eyebrow) { color: var(--ink-soft); font-size: 1.02rem; }
+    .hero-actions { gap: 14px; margin-top: auto; }
+    .button {
+      border: 1px solid #126248;
+      border-radius: 10px;
+      color: #fff;
+      background: linear-gradient(110deg, #176b4f, #0f5a43);
+      box-shadow: 0 8px 22px rgba(23, 107, 79, .18);
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+    .button:hover { filter: none; transform: translateY(-2px); box-shadow: 0 12px 28px rgba(23, 107, 79, .24); }
+    .button:focus-visible, .small-button:focus-visible, .number-tile:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(185, 130, 47, .28);
+      outline-offset: 2px;
+    }
+    .window-select { border-color: #cfcec5; border-radius: 10px; color: #344941; background: #fffdfa; }
+    .forecast, .panel, .stat {
+      border-color: var(--line);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: none;
+    }
+    .forecast { border-radius: 22px; padding: 28px; }
+    .forecast::after {
+      top: -85px;
+      right: -75px;
+      width: 210px;
+      height: 210px;
+      border-color: rgba(185, 130, 47, .18);
+      box-shadow: 0 0 0 26px rgba(185, 130, 47, .045), 0 0 0 56px rgba(23, 107, 79, .025);
+    }
+    .tag { border-color: #d6bd89; color: #8a6125; background: #fdf6e7; }
+    .forecast-note { color: var(--ink-soft); }
+    .notice { border-color: #dfc9b8; color: #6b4b41; background: #fff7ef; }
+    .notice strong { color: var(--red); }
+    .stat { border-radius: 15px; }
+    .stat strong { color: var(--jade-deep); }
+    .panel { border-radius: 18px; }
+    .panel-heading h2, .forecast h2 { color: #263c34; }
+    .panel-heading p, .status, .muted, .subtle { color: var(--ink-soft); }
+    .meter { background: #edf1ed; }
+    .meter span { background: linear-gradient(90deg, #176b4f, #b9822f); }
+    .number-tile { border-color: #d8ded8; color: #31483f; background: #f7faf7; }
+    .number-tile:hover { border-color: #b9822f; transform: translateY(-1px); }
+    .heat-0 { background: #f7faf7; }
+    .heat-1 { background: #eaf4ed; }
+    .heat-2 { background: #f8edcf; }
+    .heat-3 { background: #f5ddd8; }
+    .small-button { border-color: #cdd9d1; color: #205744; background: #fff; }
+    .small-button:hover:not(:disabled) { background: #eef6f1; box-shadow: none; }
+    .draw-machine {
+      overflow: hidden;
+      border-color: #bd9a55;
+      background:
+        linear-gradient(145deg, rgba(255, 253, 247, .98), rgba(244, 239, 226, .96)),
+        #f7f2e7;
+      box-shadow: inset 0 0 30px rgba(185, 130, 47, .07), 0 12px 34px rgba(68, 59, 42, .08);
+    }
+    .machine-readout { color: #5e6d67; }
+    .machine-readout .machine-state { color: #2f5146; }
+    .machine-sim-label { color: #9a6c31; }
+    .machine-lamp { background: #2a8b67; box-shadow: 0 0 0 4px rgba(42, 139, 103, .12); }
+    .machine-window {
+      isolation: isolate;
+      border-color: #bfa35f;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(255, 255, 255, .98) 0 14%, rgba(244, 240, 226, .9) 40%, rgba(226, 229, 218, .88) 76%, rgba(246, 242, 233, .98) 100%),
+        #f8f4e9;
+      box-shadow: inset 0 0 34px rgba(23, 107, 79, .11), 0 0 0 1px rgba(185, 130, 47, .08);
+    }
+    .machine-window::before {
+      display: block !important;
+      z-index: 0;
+      background:
+        radial-gradient(circle at center, transparent 0 24%, rgba(23, 107, 79, .14) 24.2% 24.5%, transparent 24.8% 38%, rgba(185, 130, 47, .12) 38.2% 38.5%, transparent 38.8% 52%, rgba(23, 107, 79, .08) 52.2% 52.5%, transparent 52.8%);
+      opacity: .72;
+    }
+    .machine-window::after {
+      display: block !important;
+      z-index: 6;
+      width: 1px;
+      right: auto;
+      left: 12%;
+      background: linear-gradient(to bottom, transparent, rgba(23, 107, 79, .72) 24%, rgba(185, 130, 47, .48) 58%, transparent);
+      box-shadow: 0 0 12px rgba(23, 107, 79, .25);
+      opacity: .42;
+      pointer-events: none;
+    }
+    .draw-machine.drawing .machine-window::after {
+      animation: tech-scan 2.6s linear infinite;
+    }
+    .machine-orbit {
+      z-index: 1;
+      border-color: rgba(185, 130, 47, .38);
+      box-shadow: 0 0 22px rgba(185, 130, 47, .12), inset 0 0 20px rgba(23, 107, 79, .08);
+    }
+    .machine-orbit::before { border-color: rgba(23, 107, 79, .28); }
+    .machine-orbit::after { border-color: rgba(185, 130, 47, .22); }
+    .ball-hopper { z-index: 3; border-color: #c1a165; background: #fff9e9; box-shadow: inset 0 0 12px #fff, 0 5px 14px rgba(111, 86, 42, .10); }
+    .draw-slots { z-index: 2; }
+    .draw-slots span {
+      border: 1px solid rgba(185, 130, 47, .42);
+      background: linear-gradient(145deg, rgba(255, 255, 255, .78), rgba(234, 225, 201, .42));
+      box-shadow: inset 0 0 13px rgba(185, 130, 47, .08);
+    }
+    .machine-progress { background: #e7e4dc; }
+    .machine-progress span { background: linear-gradient(90deg, #176b4f, #b9822f); box-shadow: none; }
+    .machine-foot { color: #748077; }
+    .ball.rolling { color: #fff; background: radial-gradient(circle at 32% 24%, #74b89f, #176b4f 58%, #0f4f3b); }
+    .coin-rain { z-index: 7; }
+    .coin-rain img {
+      position: absolute;
+      top: -48px;
+      width: 82px;
+      height: 38px;
+      object-fit: cover;
+      border: 1px solid rgba(72, 64, 48, .28);
+      border-radius: 3px;
+      box-shadow: 0 5px 12px rgba(62, 49, 26, .22);
+      animation: money-fall 2.7s linear infinite;
+    }
+    .coin-rain img:nth-child(6n+1) { left: 3%; animation-delay: -.3s; }
+    .coin-rain img:nth-child(6n+2) { left: 20%; animation-delay: -1.5s; }
+    .coin-rain img:nth-child(6n+3) { left: 37%; animation-delay: -.8s; }
+    .coin-rain img:nth-child(6n+4) { left: 54%; animation-delay: -2.1s; }
+    .coin-rain img:nth-child(6n+5) { left: 71%; animation-delay: -1s; }
+    .coin-rain img:nth-child(6n) { left: 88%; animation-delay: -.5s; }
+    .coin-flood { display: none !important; }
+    .gold-flash { color: #6c4e20; background: radial-gradient(circle, rgba(255,255,255,.98), rgba(255,225,132,.72) 33%, rgba(185,130,47,.16) 68%, transparent 78%); }
+    #celebration:not([hidden]) { background: rgba(246, 242, 232, .88); backdrop-filter: blur(10px); }
+    .celebration-card {
+      border-color: #b98a36;
+      border-radius: 20px;
+      background:
+        linear-gradient(135deg, rgba(255, 253, 247, .98), rgba(246, 238, 219, .98)),
+        #fffaf1;
+      box-shadow: 0 24px 72px rgba(55, 73, 62, .17), inset 0 0 0 5px rgba(185, 130, 47, .07);
+    }
+    .celebration-card::before, .celebration-card::after { display: none; }
+    .win-kicker { color: #8f6a35; }
+    .celebration-card h2 { color: #263e35; text-shadow: none; }
+    .win-intro { color: #64716b; }
+    .win-ball { border-color: #b98a36; color: #4f3d21; background: radial-gradient(circle at 32% 22%, #fffef6, #f1dfa9 56%, #c99a49); box-shadow: 0 4px 12px rgba(133, 92, 30, .17); }
+    .win-disclaimer { border-color: #ded2bc; color: #65594d; background: #faf6ec; }
+    .win-disclaimer strong { color: #8a512c; }
+    .model-lab { grid-column: 1 / -1; }
+    .model-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px; }
+    .model-subtitle { margin: 0 0 10px; color: #52665d; font-size: .78rem; font-weight: 750; }
+    .model-list, .candidate-list { display: grid; gap: 8px; }
+    .model-row { display: grid; grid-template-columns: 28px 1fr 76px 76px; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid #e2e5df; border-radius: 9px; background: #fafbf8; font-size: .76rem; }
+    .model-rank { color: #a56e2c; font-weight: 900; }
+    .model-score { color: #176b4f; font-weight: 800; text-align: right; }
+    .model-weight { color: #6b746f; text-align: right; }
+    .candidate-set { display: grid; grid-template-columns: 60px 1fr 76px; align-items: center; gap: 9px; padding: 10px; border: 1px solid #e2e5df; border-radius: 10px; background: #fbfcfa; }
+    .candidate-set strong { color: #9b553e; font-size: .72rem; }
+    .candidate-balls { display: flex; flex-wrap: wrap; gap: 6px; }
+    .candidate-balls span { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid #d8c58f; border-radius: 50%; color: #4d3e25; background: #fff7df; font-size: .72rem; font-weight: 850; }
+    .candidate-score { color: #176b4f; font-size: .72rem; font-weight: 800; text-align: right; }
+    .technique-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+    .technique-list span { padding: 6px 9px; border: 1px solid #d9dfda; border-radius: 99px; color: #52665d; background: #f7faf8; font-size: .72rem; }
+    .footer { color: #6c746f; }
+    @keyframes tech-scan {
+      from { transform: translateX(0); opacity: .18; }
+      50% { opacity: .52; }
+      to { transform: translateX(760px); opacity: .18; }
+    }
+    @keyframes countdown-pop {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(.88); filter: blur(5px); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); }
+    }
+    @keyframes lottery-ball-drop {
+      0% { opacity: 0; transform: translateY(-34px) scale(.76); filter: blur(7px); }
+      58% { opacity: 1; transform: translateY(4px) scale(1.035); filter: blur(0); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes winner-card-in {
+      from { opacity: 0; transform: translateY(16px) scale(.96); filter: blur(4px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes winner-ball-pop {
+      from { opacity: 0; transform: translateY(10px) scale(.82); filter: blur(4px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; gap: 18px; }
+      .model-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      main { width: min(100% - 24px, 1240px); }
+      header { margin-bottom: 22px; }
+      .brand-blessing { display: none; }
+      .hero-copy { padding: 12px 0; }
+      h1 { font-size: clamp(2.1rem, 11vw, 3.2rem); white-space: normal; }
+      .forecast { padding: 20px; }
+      .model-row { grid-template-columns: 24px 1fr 66px; }
+      .model-weight { display: none; }
+      .candidate-set { grid-template-columns: 52px 1fr; }
+      .candidate-score { grid-column: 2; text-align: left; }
+      .coin-rain img { width: 66px; height: 31px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .button, .number-tile { transition: none; }
+      .coin-rain img { animation: none !important; }
+    }
+  </style>
+  <style>
+    :root {
+      --ink: #1d211f;
+      --ink-soft: #66716c;
+      --red: #a93a32;
+      --red-deep: #6f1f1b;
+      --gold: #c99a3c;
+      --gold-bright: #e8bd63;
+      --paper: #f7f4ed;
+      --panel: rgba(255, 253, 248, .96);
+      --line: rgba(70, 64, 52, .14);
+      --shadow: 0 18px 55px rgba(64, 50, 35, .10);
+    }
+    html { background: #f5f1e8; }
+    body {
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(169, 58, 50, .09), transparent 28%),
+        radial-gradient(circle at 92% 10%, rgba(201, 154, 60, .13), transparent 30%),
+        linear-gradient(135deg, #fbfaf7, #f1ede5);
+    }
+    body::before {
+      display: block !important;
+      background-image:
+        linear-gradient(rgba(169, 58, 50, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(169, 58, 50, .035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent 72%);
+    }
+    main { width: min(1280px, calc(100% - 40px)); padding-top: 22px; }
+    header { margin-bottom: 28px; }
+    .header-tools { display: flex; align-items: center; gap: 16px; }
+    .creator-credit {
+      color: #8d6a34;
+      font-size: .68rem;
+      font-weight: 750;
+      letter-spacing: .12em;
+      white-space: nowrap;
+    }
+    .brand { color: #2b302d; letter-spacing: .04em; }
+    .brand-mark {
+      border: 1px solid #ddbc72;
+      border-radius: 12px;
+      color: #fff;
+      background: linear-gradient(145deg, #bb463d, #74221d);
+      box-shadow: 0 8px 22px rgba(111, 31, 27, .19);
+    }
+    .brand-blessing {
+      padding-left: 12px;
+      border-left: 1px solid #d8d1c5;
+      color: #8d6a34;
+      background: none;
+    }
+    .live { color: #65716c; }
+    .live-dot { background: #2a8b67; box-shadow: 0 0 0 4px rgba(42, 139, 103, .13); }
+    .hero {
+      grid-template-columns: minmax(360px, .82fr) minmax(0, 1.18fr);
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .hero-copy {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      min-height: 532px;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 42px;
+      border: 1px solid rgba(234, 192, 101, .38);
+      border-radius: 22px;
+      color: #fffaf1;
+      background:
+        radial-gradient(circle at 90% 7%, rgba(232, 189, 99, .18), transparent 28%),
+        linear-gradient(145deg, #8e3028, #631d19 68%, #431411);
+      box-shadow: 0 24px 70px rgba(88, 36, 29, .20);
+    }
+    .hero-copy::before,
+    .hero-copy::after {
+      position: absolute;
+      content: "";
+      pointer-events: none;
+    }
+    .hero-copy::before {
+      inset: 14px;
+      border: 1px solid rgba(232, 189, 99, .22);
+      border-radius: 15px;
+    }
+    .hero-copy::after {
+      right: -90px;
+      bottom: -105px;
+      width: 260px;
+      height: 260px;
+      border: 1px solid rgba(232, 189, 99, .22);
+      border-radius: 50%;
+      box-shadow: 0 0 0 32px rgba(232, 189, 99, .055), 0 0 0 66px rgba(232, 189, 99, .035);
+    }
+    .hero-copy > * { position: relative; z-index: 1; }
+    .hero-copy .eyebrow {
+      color: #f2ce82;
+      font-size: .72rem;
+      letter-spacing: .22em;
+    }
+    .hero-copy h1 {
+      max-width: 610px;
+      margin: 12px 0 18px;
+      color: #fffaf1;
+      font-size: clamp(2.55rem, 4.2vw, 4.15rem);
+      font-weight: 850;
+      line-height: 1;
+      letter-spacing: -.055em;
+      white-space: nowrap;
+    }
+    .hero-copy h1 .accent { color: #e8bd63; }
+    .hero-copy p:not(.eyebrow) {
+      max-width: 580px;
+      color: rgba(255, 250, 241, .76);
+      font-size: 1rem;
+      line-height: 1.75;
+    }
+    .hero-signal {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin: 22px 0 26px;
+    }
+    .hero-signal span {
+      display: grid;
+      gap: 3px;
+      padding: 13px 11px;
+      border: 1px solid rgba(232, 189, 99, .24);
+      border-radius: 11px;
+      background: rgba(255, 250, 241, .07);
+    }
+    .hero-signal strong {
+      color: #f2ce82;
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+    .hero-signal small { color: rgba(255, 250, 241, .68); font-size: .67rem; }
+    .hero-actions {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: end;
+      gap: 12px;
+      margin-top: auto;
+    }
+    .hero-actions .button {
+      grid-column: 1 / -1;
+      width: fit-content;
+      min-width: 172px;
+      border-color: #e8bd63;
+      color: #4b2816;
+      background: linear-gradient(110deg, #f3d486, #dba84d);
+      box-shadow: 0 9px 28px rgba(232, 189, 99, .22);
+    }
+    .hero-actions .subtle { color: rgba(255, 250, 241, .72); }
+    .window-select {
+      border-color: rgba(232, 189, 99, .28);
+      color: #fffaf1;
+      background: rgba(255, 250, 241, .08);
+    }
+    .window-select option { color: #25312d; background: #fff; }
+    .forecast,
+    .panel,
+    .stat {
+      border-color: var(--line);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+    .forecast {
+      border-radius: 22px;
+      padding: 28px;
+    }
+    .forecast::after { display: none; }
+    .forecast-title h2 { color: #242c28; }
+    .tag {
+      border-color: #d8c798;
+      color: #7c5825;
+      background: #f8f0dc;
+    }
+    .draw-machine {
+      overflow: hidden;
+      border: 1px solid #cda451;
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(236, 189, 94, .13), transparent 40%),
+        linear-gradient(145deg, #451713, #241310 70%, #160d0b);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, .45), 0 14px 40px rgba(74, 34, 26, .16);
+    }
+    .machine-readout { color: rgba(255, 250, 241, .66); }
+    .machine-readout .machine-state { color: #f8df9d; }
+    .machine-sim-label { color: #d9ae5a; }
+    .machine-lamp { background: #e7b659; box-shadow: 0 0 0 4px rgba(231, 182, 89, .15); }
+    .machine-window {
+      isolation: isolate;
+      overflow: hidden;
+      border-color: #ad7d31;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(255, 248, 225, .10), transparent 36%),
+        linear-gradient(145deg, #321410, #1a0d0b);
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, .55), 0 0 0 1px rgba(232, 189, 99, .08);
+    }
+    .machine-window::before {
+      display: block !important;
+      z-index: 0;
+      background:
+        radial-gradient(circle at center, transparent 0 25%, rgba(232, 189, 99, .19) 25.2% 25.5%, transparent 25.8% 39%, rgba(169, 58, 50, .18) 39.2% 39.5%, transparent 39.8% 53%, rgba(232, 189, 99, .12) 53.2% 53.5%, transparent 53.8%);
+      opacity: .8;
+    }
+    .machine-window::after {
+      display: block !important;
+      z-index: 7;
+      top: 0;
+      right: auto;
+      bottom: 0;
+      left: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, #e8bd63 24%, #a93a32 58%, transparent);
+      box-shadow: 0 0 18px rgba(232, 189, 99, .62);
+      opacity: .52;
+    }
+    .draw-machine.drawing .machine-window::after { animation: tech-scan 2.2s linear infinite; }
+    .machine-orbit {
+      z-index: 1;
+      border-color: rgba(232, 189, 99, .38);
+      box-shadow: 0 0 28px rgba(232, 189, 99, .13), inset 0 0 24px rgba(169, 58, 50, .12);
+    }
+    .machine-orbit::before { border-color: rgba(169, 58, 50, .34); }
+    .machine-orbit::after { border-color: rgba(232, 189, 99, .22); }
+    .ball-hopper {
+      z-index: 3;
+      border-color: #a97835;
+      background: linear-gradient(180deg, #f5d891, #bd7532);
+      box-shadow: inset 0 0 14px rgba(255, 248, 220, .38), 0 5px 18px rgba(0, 0, 0, .24);
+    }
+    .ball-hopper::before {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(111, 31, 27, .76), transparent);
+      box-shadow: 0 0 8px rgba(232, 189, 99, .28);
+    }
+    .draw-slots { z-index: 2; }
+    .draw-slots span {
+      border: 1px solid rgba(232, 189, 99, .44);
+      background: rgba(255, 250, 241, .035);
+      box-shadow: inset 0 0 16px rgba(232, 189, 99, .07);
+    }
+    #forecastBalls { z-index: 4; }
+    #forecastBalls .ball {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #f1d27d;
+      color: #4d2915;
+      background:
+        radial-gradient(circle at 30% 22%, #fff9d8 0 7%, #e8c86f 13%, #9a6528 35%, #f0d382 53%, #6b3d1e 72%, #d7a84d 88%, #fff1ac 100%);
+      box-shadow:
+        0 7px 19px rgba(232, 189, 99, .32),
+        inset 0 2px 5px rgba(255, 255, 255, .82),
+        inset -5px -7px 11px rgba(70, 36, 15, .55),
+        inset 5px 4px 8px rgba(255, 244, 185, .34);
+      text-shadow: 0 1px 1px rgba(255, 248, 201, .82), 0 -1px 1px rgba(69, 37, 16, .42);
+    }
+    #forecastBalls .ball::before {
+      position: absolute;
+      top: 7%;
+      left: 16%;
+      width: 34%;
+      height: 22%;
+      border-radius: 50%;
+      background: linear-gradient(145deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .06));
+      transform: rotate(-28deg);
+      content: "";
+      pointer-events: none;
+    }
+    #forecastBalls .ball::after {
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(255, 244, 181, .28);
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+    #forecastBalls .ball.pending {
+      opacity: .22;
+      transform: translateY(-12px) scale(.82);
+      filter: blur(2px);
+    }
+    #forecastBalls .ball.dropping {
+      animation: lottery-ball-drop 1.05s cubic-bezier(.2, .75, .25, 1) both;
+    }
+    .machine-progress { background: rgba(255, 250, 241, .10); }
+    .machine-progress span {
+      background: linear-gradient(90deg, #a93a32, #e8bd63);
+      box-shadow: 0 0 14px rgba(232, 189, 99, .24);
+    }
+    .machine-foot { color: rgba(255, 250, 241, .56); }
+    .machine-countdown {
+      color: #f4d27e;
+      text-shadow: 0 0 26px rgba(232, 189, 99, .55);
+      animation: countdown-pop .36s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .coin-rain {
+      z-index: 8;
+      background: linear-gradient(to bottom, rgba(33, 12, 10, .08), rgba(33, 12, 10, .22));
+    }
+    .coin-rain img {
+      width: 86px;
+      height: 40px;
+      border: 1px solid rgba(232, 189, 99, .48);
+      border-radius: 4px;
+      box-shadow: 0 7px 16px rgba(0, 0, 0, .35);
+      animation: money-fall 2.9s linear infinite;
+    }
+    .coin-flood { display: none !important; }
+    .gold-flash {
+      color: #f7dc91;
+      background: radial-gradient(circle, rgba(255, 250, 230, .18), rgba(232, 189, 99, .12) 34%, rgba(169, 58, 50, .12) 68%, transparent 78%);
+      text-shadow: 0 0 28px rgba(232, 189, 99, .7);
+    }
+    #celebration:not([hidden]) {
+      background: rgba(26, 12, 10, .84);
+      backdrop-filter: blur(12px);
+    }
+    .celebration-card {
+      border: 1px solid #d8aa4e;
+      border-radius: 18px;
+      color: #332923;
+      background:
+        radial-gradient(circle at 50% 0, rgba(232, 189, 99, .25), transparent 42%),
+        linear-gradient(145deg, #fffdf7, #f5efe2);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, .36), inset 0 0 0 5px rgba(201, 154, 60, .08);
+      animation: winner-card-in .46s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .celebration-card::before,
+    .celebration-card::after { display: none; }
+    .win-kicker { color: #9a5e24; }
+    .celebration-card h2 { color: #68231d; text-shadow: none; }
+    .win-intro { color: #6f706b; }
+    .win-ball {
+      border: 1px solid #f1d27d;
+      color: #4d2915;
+      background:
+        radial-gradient(circle at 30% 22%, #fff9d8 0 7%, #e8c86f 13%, #9a6528 35%, #f0d382 53%, #6b3d1e 72%, #d7a84d 88%, #fff1ac 100%);
+      box-shadow: 0 5px 16px rgba(103, 56, 23, .22), inset 0 2px 5px rgba(255, 255, 255, .74), inset -5px -7px 10px rgba(70, 36, 15, .45);
+      animation: winner-ball-pop .42s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .win-disclaimer {
+      border-color: #dfd3bd;
+      color: #62584e;
+      background: #faf6ec;
+    }
+    .win-disclaimer strong { color: #8a4d22; }
+    .panel {
+      border-radius: 16px;
+      background: rgba(255, 253, 248, .94);
+    }
+    .panel-heading h2 { color: #28322e; }
+    .panel-heading p,
+    .status,
+    .muted,
+    .subtle { color: #69736f; }
+    .meter { background: #ecebe6; }
+    .meter span { background: linear-gradient(90deg, #a93a32, #c99a3c); }
+    .number-tile {
+      border-color: #dedbd3;
+      color: #37413d;
+      background: #f8f7f3;
+    }
+    .number-tile:hover { border-color: #c99a3c; }
+    .number-tile.selected {
+      border: 2px solid #a93a32;
+      box-shadow: 0 0 0 3px rgba(169, 58, 50, .10);
+    }
+    .small-button {
+      border-color: #d7d3ca;
+      color: #74221d;
+      background: #fff;
+    }
+    .small-button:hover:not(:disabled) {
+      background: #f8eee7;
+      box-shadow: none;
+    }
+    .model-row,
+    .candidate-set {
+      border-color: #dedbd3;
+      background: #faf9f6;
+    }
+    .candidate-balls span {
+      border-color: #d2b06b;
+      color: #74221d;
+      background: #fff5d8;
+    }
+    .technique-list span {
+      border-color: #dad5c9;
+      color: #59645f;
+      background: #f7f6f2;
+    }
+    @keyframes tech-scan {
+      from { transform: translateX(0); opacity: .18; }
+      45% { opacity: .72; }
+      to { transform: translateX(760px); opacity: .18; }
+    }
+    @keyframes countdown-pop {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(.88); filter: blur(5px); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); }
+    }
+    @keyframes lottery-ball-drop {
+      0% { opacity: 0; transform: translateY(-38px) scale(.78); filter: blur(6px); }
+      62% { opacity: 1; transform: translateY(4px) scale(1.035); filter: blur(0); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes money-fall {
+      0% { transform: translateY(-8px) rotate(-4deg); }
+      50% { transform: translateY(125px) rotate(7deg); }
+      100% { transform: translateY(275px) rotate(-3deg); }
+    }
+    @keyframes winner-card-in {
+      from { opacity: 0; transform: translateY(16px) scale(.96); filter: blur(4px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes winner-ball-pop {
+      from { opacity: 0; transform: translateY(10px) scale(.82); filter: blur(4px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; gap: 18px; }
+      .hero-copy { min-height: 0; padding: 34px; }
+      .hero-copy h1 { font-size: clamp(2.35rem, 9vw, 3.6rem); white-space: normal; }
+      .hero-actions { margin-top: 22px; }
+    }
+    @media (max-width: 600px) {
+      main { width: min(100% - 24px, 1280px); padding-top: 16px; }
+      header { margin-bottom: 18px; }
+      .brand-blessing { display: none; }
+      .creator-credit { display: block; }
+      .hero-copy { padding: 28px 23px; border-radius: 18px; }
+      .hero-copy h1 { font-size: clamp(2.15rem, 12vw, 3.15rem); }
+      .hero-signal { gap: 6px; }
+      .hero-signal span { padding: 11px 8px; }
+      .hero-actions { grid-template-columns: 1fr; }
+      .hero-actions .button { width: 100%; }
+      .forecast { padding: 20px; }
+      .coin-rain img { width: 66px; height: 31px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .draw-machine.drawing .machine-window::after,
+      .coin-rain img,
+      .machine-countdown,
+      .celebration-card,
+      .win-ball,
+      #forecastBalls .ball.dropping {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="brand-mark">析</span><span>大樂透數據分析室</span><span class="brand-blessing">理性分析・公開資料</span></div>
+      <div class="header-tools">
+        <span class="creator-credit">小小行雲兒製作</span>
+        <div class="live"><span class="live-dot"></span><span id="connection">正在連線台彩資料</span></div>
+      </div>
+    </header>
+
+    <div class="floating-orbs" aria-hidden="true"><span class="orb orb-one">福</span><span class="orb orb-two">財</span><span class="orb orb-three">吉</span></div>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">OFFICIAL DATA · LOTTO 6/49</p>
+        <h1><span class="accent">大樂透</span>數據分析室</h1>
+        <p>以台彩公開歷史資料為基礎，融合頻率、遺漏、分布與多模型交叉評分；所有結果可檢核，預測不保證。</p>
+        <div class="hero-signal" aria-label="分析摘要">
+          <span><strong>49</strong><small>完整號碼</small></span>
+          <span><strong>12</strong><small>分析技術</small></span>
+          <span><strong>10</strong><small>候選組合</small></span>
+        </div>
+        <div class="hero-actions">
+          <button id="refresh" class="button" type="button"><span aria-hidden="true">↻</span> 立即同步資料</button>
+          <label for="windowSelect" class="subtle">分析範圍</label>
+          <select id="windowSelect" class="window-select">
+            <option value="365">近一年</option>
+            <option value="1095">近三年</option>
+            <option value="1825">近五年</option>
+            <option value="all">全部歷史</option>
+          </select>
+        </div>
+      </div>
+      <article class="forecast">
+        <div class="forecast-title">
+          <div><p class="eyebrow">NEXT DRAW · MODEL SIGNAL</p><h2>下一期趨勢參考號碼</h2></div>
+          <span class="tag">12項技術・10組候選</span>
+        </div>
+        <div id="drawMachine" class="draw-machine">
+          <div class="machine-readout">
+            <span class="machine-state"><span class="machine-lamp"></span><span id="machineState">資料同步後待命</span></span>
+            <span class="machine-sim-label">REFERENCE SIMULATION</span>
+          </div>
+          <div class="machine-window">
+            <span class="machine-orbit" aria-hidden="true"></span>
+            <div id="machineCountdown" class="machine-countdown" hidden aria-hidden="true">3</div>
+            <div class="ball-hopper" aria-hidden="true"><span></span></div>
+            <div class="draw-slots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div id="forecastBalls" class="balls loading" aria-live="polite">
+              <span class="muted">正在讀取官方歷史資料…</span>
+            </div>
+            <div id="coinRain" class="coin-rain" aria-hidden="true">
+              <img src="banknotes/100.jpg" alt="">
+              <img src="banknotes/500.jpg" alt="">
+              <img src="banknotes/1000.jpg" alt="">
+              <img src="banknotes/2000.jpg" alt="">
+              <img src="banknotes/100.jpg" alt="">
+              <img src="banknotes/500.jpg" alt="">
+              <img src="banknotes/1000.jpg" alt="">
+              <img src="banknotes/2000.jpg" alt="">
+              <img src="banknotes/100.jpg" alt="">
+              <img src="banknotes/500.jpg" alt="">
+              <img src="banknotes/1000.jpg" alt="">
+              <img src="banknotes/2000.jpg" alt="">
+            </div>
+            <div class="coin-flood" aria-hidden="true"><span>NT$100</span><span>NT$500</span><span>NT$1,000</span><span>NT$2,000</span><span>NT$500</span><span>NT$1,000</span><span>NT$100</span><span>NT$2,000</span></div>
+            <div class="gold-flash" aria-hidden="true">金光賀喜</div>
+          </div>
+          <div id="machineProgress" class="machine-progress" role="progressbar" aria-label="模擬號碼揭曉進度" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="machineProgressBar"></span></div>
+          <div class="machine-foot"><span>依台彩公開歷史資料計算參考號</span><span>非官方抽獎流程</span></div>
+        </div>
+        <p class="forecast-note">依 <span id="windowLabel">近一年</span>號碼頻率 70% + 全部歷史頻率 30% 排序。只是統計參考，不是中獎機率。</p>
+        <div class="forecast-actions">
+          <button id="animateDraw" class="button" type="button" disabled><span aria-hidden="true">✦</span> 播放 30 秒落球動畫</button>
+          <span id="animationStatus" class="animation-status" role="status">動畫展示參考號碼，不代表實際開獎</span>
+        </div>
+        <div id="celebration" class="celebration" hidden role="dialog" aria-modal="true" aria-labelledby="winTitle">
+          <div class="celebration-card">
+            <div class="winner-heading"><span class="win-kicker">LOTTO 6/49 · SIMULATION</span><span class="win-stamp">模擬場景</span></div>
+            <h2 id="winTitle">模擬開獎號碼</h2>
+            <p class="win-intro">以下為本次分析的參考號碼，並非官方開獎結果。</p>
+            <div id="winBalls" class="win-balls" aria-label="本次展示的趨勢參考號碼"></div>
+            <div class="win-disclaimer"><strong>模擬畫面 · 非真實中獎通知</strong><span>飄落的紙鈔圖樣取自新台幣面額資料頁，僅作動畫示意；本頁不是台灣彩券官方開獎或中獎結果。</span></div>
+            <button id="closeCelebration" class="button" type="button">回到分析頁</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <div class="notice"><strong>理性提醒：</strong>每期開獎彼此獨立，99% 精準或「必中」無法由歷史資料保證。大樂透六個主號全中的機率為 1 / 13,983,816；命中率卡片是歷史回測，不是未來保證。</div>
+
+    <section class="stats" aria-label="資料概況">
+      <article class="stat"><span class="stat-label">近 100 期回測命中率</span><strong id="hitRateTop">—</strong><small id="hitCountTop">待同步後計算</small></article>
+      <article class="stat"><span class="stat-label">最近一期回測命中</span><strong id="lastDrawHitRate">—</strong><small id="lastDrawHitDetail">需有上一期資料</small></article>
+      <article class="stat"><span class="stat-label">已同步期數</span><strong id="drawCount">—</strong></article>
+      <article class="stat"><span class="stat-label">最新期號</span><strong id="lastIssue">—</strong></article>
+      <article class="stat"><span class="stat-label">最新開獎日期</span><strong id="lastDate">—</strong></article>
+      <article class="stat"><span class="stat-label">資料涵蓋期間</span><strong id="dateRange">—</strong></article>
+    </section>
+
+    <section class="dashboard">
+      <article class="panel">
+        <div class="panel-heading">
+          <div><h2>冷熱號分析</h2><p id="windowSubtitle">近一年主號出現次數</p></div>
+          <span id="sampleSize" class="status"></span>
+        </div>
+        <div class="rank-list">
+          <div><div class="rank-title">HOT NUMBERS</div><div id="hotList" class="rank-items hot">同步後顯示</div></div>
+          <div><div class="rank-title">COLD NUMBERS</div><div id="coldList" class="rank-items cold">同步後顯示</div></div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading"><div><h2>高頻號碼分布</h2><p id="frequencySubtitle">近一年出現次數最多的 10 個主號</p></div></div>
+        <div id="frequencyBars" class="meter-list"><span class="muted">等待資料同步</span></div>
+      </article>
+
+      <article class="panel number-board-panel">
+        <div class="panel-heading">
+          <div><h2>球號分布／遺漏期數</h2><p>每顆球顯示分析範圍內出現次數與距最近一次開出期數；點選可試算組合覆蓋</p></div>
+          <span id="numberBoardMeta" class="status"></span>
+        </div>
+        <div id="numberGrid" class="number-grid"><span class="muted">等待資料同步</span></div>
+        <div class="selection-tools">
+          <span id="selectionCount" class="selection-count">已選 0 / 10 個號碼</span>
+          <button id="usePrediction" class="small-button" type="button">帶入參考組合</button>
+          <button id="clearSelection" class="small-button" type="button">清除選號</button>
+        </div>
+        <div id="coverageResult" class="coverage-result">選 6 至 10 個號碼，即可計算它們包含的六碼組合數與理論覆蓋率。這不是中獎保證，也不會自動購買彩券。</div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading"><div><h2>組合與和值</h2><p id="distributionSubtitle">近一年開獎分布概況</p></div></div>
+        <div id="distribution" class="distribution"><div class="muted">等待資料同步</div></div>
+        <div id="mixingChart" class="mixing-charts"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading"><div><h2>常見拖號</h2><p id="pairsSubtitle">近一年同一期共現次數最多的號碼對</p></div></div>
+        <div id="pairs" class="pair-list"><span class="muted">等待資料同步</span></div>
+      </article>
+
+      <article class="panel backtest">
+        <div class="panel-heading">
+          <div><h2>歷史走步回測</h2><p>只用每期開獎前已知資料，逐期回測最近 100 期</p></div>
+          <span id="backtestSample" class="status">等待資料同步</span>
+        </div>
+        <div class="backtest-grid">
+          <div class="backtest-stat"><span>號碼命中率</span><strong id="backtestRate">—</strong></div>
+          <div class="backtest-stat"><span>命中數 / 預測號碼總數</span><strong id="backtestHits">—</strong></div>
+          <div class="backtest-stat"><span>每期平均命中主號</span><strong id="backtestAverage">—</strong></div>
+          <div class="backtest-stat"><span>隨機選 6 號理論基準</span><strong>12.24%</strong></div>
+        </div>
+        <p id="backtestNote" class="backtest-note">回測僅描述過去樣本表現，不代表未來表現；六個主號全中機率仍為 1 / 13,983,816。</p>
+      </article>
+
+      <article class="panel model-lab">
+        <div class="panel-heading">
+          <div><h2>十二項分析技術／十組候選</h2><p>本地演算法交叉評分，依最近 100 期滾動式回測自動調整權重</p></div>
+          <span id="modelUpdateStatus" class="status">等待資料同步</span>
+        </div>
+        <div class="model-grid">
+          <div>
+            <h3 class="model-subtitle">模型績效排行榜</h3>
+            <div id="modelLeaderboard" class="model-list"><span class="muted">等待資料同步</span></div>
+          </div>
+          <div>
+            <h3 class="model-subtitle">自動產生的 10 組候選號碼</h3>
+            <div id="candidateSets" class="candidate-list"><span class="muted">等待資料同步</span></div>
+          </div>
+        </div>
+        <div class="technique-list" aria-label="十二種進階分析技術">
+          <span title="優先度：極高">1 貝葉斯機率模型</span><span title="優先度：極高">2 指數加權移動平均</span>
+          <span title="優先度：中">3 馬可夫狀態分析</span><span title="優先度：極高">4 蒙地卡羅模擬</span>
+          <span title="優先度：中">5 隨機森林模型</span><span title="優先度：高">6 XGBoost 模型</span>
+          <span title="優先度：高">7 頻率分布檢定</span><span title="優先度：高">8 間隔週期分析</span>
+          <span title="優先度：極高">9 兩碼關聯分析</span><span title="優先度：高">10 三碼關聯分析</span>
+          <span title="優先度：極高">11 組合最佳化演算法</span><span title="優先度：極高">12 滾動式回測</span>
+        </div>
+      </article>
+
+      <article class="panel history">
+        <div class="panel-heading">
+          <div><h2>歷史開獎查詢</h2><p>依台彩歷史查詢概念：期號與開獎日期篩選</p></div>
+          <span id="updatedAt" class="status"></span>
+        </div>
+        <form id="historyFilter" class="history-controls">
+          <label>開獎期號<input id="issueSearch" type="search" inputmode="numeric" placeholder="輸入期號"></label>
+          <label>起始日期<input id="dateFrom" type="date"></label>
+          <label>結束日期<input id="dateTo" type="date"></label>
+          <button class="small-button" type="submit">查詢</button>
+          <button id="resetHistory" class="small-button" type="button">重設</button>
+          <span id="historyMessage" class="status" aria-live="polite"></span>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>期號</th><th>日期</th><th>主號</th><th>特別號</th></tr></thead>
+            <tbody id="historyRows"><tr><td class="muted" colspan="4">同步後顯示歷史資料</td></tr></tbody>
+          </table>
+        </div>
+        <div class="history-pager">
+          <button id="historyPrev" class="small-button" type="button" disabled>上一頁</button>
+          <span id="historyPageLabel">—</span>
+          <button id="historyNext" class="small-button" type="button" disabled>下一頁</button>
+        </div>
+      </article>
+
+      <article class="panel privacy-panel">
+        <div class="panel-heading">
+          <div><h2>資料來源與隱私設計</h2><p>以台彩官方歷史查詢與開獎流程為參考；玩法與原始資料不混用</p></div>
+        </div>
+        <ul class="privacy-list">
+          <li>開獎資料只向 <a href="https://www.taiwanlottery.com/lotto/history/history_result/" target="_blank" rel="noopener noreferrer">台灣彩券</a> 官方公開 API 讀取；賓果賓果是 1–80、每期 20 號，與大樂透 1–49、每期 6 主號不同。</li>
+          <li>分析概念參考台彩公開開獎流程與歷史查詢，並以大樂透 1–49、每期 6 主號規則實作，不複製官方介面或素材。</li>
+          <li>單檔本機頁面、無外部 JavaScript 套件、無登入、無 API 金鑰、無廣告追蹤；個人資料不會上傳，也不寫入本機儲存。</li>
+          <li>同步請求仍會讓台彩伺服器看見一般連線資訊（例如 IP）；網頁不能取代防毒軟體，也無法保證絕對不受惡意程式影響。</li>
+        </ul>
+      </article>
+    </section>
+    <p class="footer">資料會在開啟頁面時同步，頁面保持開啟時每 15 分鐘檢查一次；關閉瀏覽器後不會在背景執行。只向台灣彩券官方 API 讀取，本頁無外部 JavaScript 套件、無個資上傳，統計引擎不接雲端 AI，也不保證中獎。</p>
+  </main>
+
+  <script>
+    "use strict";
+
+    const API_URL = "https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Lotto649Result";
+    const START_MONTH = "2007-01";
+    const PAGE_SIZE = 1000;
+    const HISTORY_PAGE_SIZE = 10;
+    const TOTAL_COMBINATIONS = 13983816;
+    const REFRESH_INTERVAL = 15 * 60 * 1000;
+    const connection = document.getElementById("connection");
+    const refreshButton = document.getElementById("refresh");
+    const windowSelect = document.getElementById("windowSelect");
+    let draws = [];
+    let selectedNumbers = new Set();
+    let forecastNumbers = [];
+    let historyPage = 1;
+    let activeNumberCounts = Array(50).fill(0);
+    let activeOmissions = Array(50).fill(0);
+    let syncing = false;
+    let lastSyncTime = 0;
+    let animationRunId = 0;
+    let animationTimers = [];
+
+    function currentMonth() {
+      const now = new Date();
+      return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    }
+
+    async function fetchPage(pageNum, endMonth) {
+      const url = new URL(API_URL);
+      url.search = new URLSearchParams({
+        month: START_MONTH,
+        endMonth,
+        pageNum: String(pageNum),
+        pageSize: String(PAGE_SIZE)
+      }).toString();
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("台彩資料服務回應錯誤（HTTP " + response.status + "）。");
+      const data = await response.json();
+      if (data.rtCode !== 0 || !data.content) {
+        throw new Error("台彩資料服務回傳錯誤：" + (data.rtMsg || "未知錯誤"));
+      }
+      return data.content;
+    }
+
+    function normalizeDraw(item) {
+      if (!item || !Number.isSafeInteger(Number(item.period)) || Number(item.period) < 1) {
+        throw new Error("台彩資料缺少有效期號，為避免錯誤分析已停止同步。");
+      }
+      const allNumbers = item.drawNumberSize;
+      const dateText = String(item.lotteryDate || "").slice(0, 10);
+      const parts = /^\d{4}-\d{2}-\d{2}$/.test(dateText) ? dateText.split("-").map(Number) : [];
+      const date = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : null;
+      if (!Array.isArray(allNumbers) || allNumbers.length !== 7 ||
+        allNumbers.some((number) => !Number.isInteger(number) || number < 1 || number > 49) ||
+        new Set(allNumbers.slice(0, 7)).size !== 7 ||
+        !date || Number.isNaN(date.getTime()) ||
+        date.getFullYear() !== parts[0] || date.getMonth() !== parts[1] - 1 || date.getDate() !== parts[2]) {
+        throw new Error("台彩資料包含格式不符的開獎紀錄，為避免錯誤分析已停止同步。");
+      }
+      return {
+        issue: String(item.period),
+        date,
+        dateText,
+        numbers: allNumbers.slice(0, 6).sort((a, b) => a - b),
+        special: allNumbers[6]
+      };
+    }
+
+    async function loadAllDraws() {
+      const endMonth = currentMonth();
+      const firstPage = await fetchPage(1, endMonth);
+      const total = Number(firstPage.totalSize);
+      if (!Number.isInteger(total) || total < 1 || !Array.isArray(firstPage.lotto649Res)) {
+        throw new Error("台彩資料服務沒有回傳可用的歷史開獎資料。");
+      }
+      const pageCount = Math.ceil(total / PAGE_SIZE);
+      const pages = await Promise.all(
+        Array.from({ length: pageCount - 1 }, (_, index) => fetchPage(index + 2, endMonth))
+      );
+      const items = firstPage.lotto649Res.slice();
+      pages.forEach((page) => {
+        if (!Array.isArray(page.lotto649Res)) throw new Error("歷史資料頁面不完整，請稍後再同步。");
+        items.push(...page.lotto649Res);
+      });
+      if (items.length !== total) {
+        throw new Error("歷史資料只載入 " + items.length + " / " + total + " 期；請稍後重試。");
+      }
+      const history = items.map(normalizeDraw).sort((a, b) => b.date - a.date);
+      if (new Set(history.map((draw) => draw.issue)).size !== history.length) {
+        throw new Error("官方歷史資料包含重複期號，為避免錯誤分析已停止同步。");
+      }
+      return history;
+    }
+
+    function setSyncMessage(message, isError) {
+      connection.textContent = message;
+      connection.className = isError ? "error" : "";
+    }
+
+    function cancelDrawAnimation() {
+      animationRunId += 1;
+      animationTimers.forEach((timer) => window.clearTimeout(timer));
+      animationTimers = [];
+      const forecastBalls = Array.from(document.querySelectorAll("#forecastBalls .ball"));
+      forecastBalls.forEach((ball, index) => {
+        ball.classList.remove("rolling", "pending", "dropping", "revealed");
+        if (forecastNumbers[index] !== undefined) ball.textContent = String(forecastNumbers[index]);
+      });
+      document.getElementById("drawMachine").classList.remove(
+        "drawing", "money-raining", "coins-rising", "gold-flashing"
+      );
+      document.getElementById("machineState").textContent =
+        forecastNumbers.length === 6 ? "資料已載入 · 模擬待命" : "等待資料同步";
+      document.getElementById("machineProgressBar").style.width = "0%";
+      document.getElementById("machineProgress").setAttribute("aria-valuenow", "0");
+      document.getElementById("machineCountdown").hidden = true;
+      document.getElementById("animationStatus").textContent =
+        "動畫展示參考號碼，不代表實際開獎";
+      const celebration = document.getElementById("celebration");
+      const wasCelebrating = !celebration.hidden;
+      celebration.hidden = true;
+      document.body.classList.remove("celebration-open");
+      if (wasCelebrating) document.getElementById("animateDraw").focus();
+      document.getElementById("animateDraw").disabled = forecastNumbers.length !== 6;
+    }
+
+    function closeCelebration() {
+      const celebration = document.getElementById("celebration");
+      if (celebration.hidden) return;
+      celebration.hidden = true;
+      document.body.classList.remove("celebration-open");
+      document.getElementById("animateDraw").focus();
+    }
+
+    function playDrawAnimation() {
+      cancelDrawAnimation();
+      const balls = Array.from(document.querySelectorAll("#forecastBalls .ball"));
+      if (balls.length !== 6) {
+        document.getElementById("animationStatus").textContent = "參考號碼尚未載入，請先同步資料";
+        return;
+      }
+      const runId = animationRunId;
+      const numbers = balls.map((ball) => ball.textContent);
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const totalDuration = reducedMotion ? 1000 : 30000;
+      const countdownDuration = reducedMotion ? 0 : 3000;
+      const revealInterval = reducedMotion ? 80 : 2500;
+      const moneyRainStart = reducedMotion ? 600 : 20000;
+      const coinFloodStart = reducedMotion ? 750 : 23000;
+      const goldFlashStart = reducedMotion ? 920 : 29000;
+      const status = document.getElementById("animationStatus");
+      const countdown = document.getElementById("machineCountdown");
+      document.getElementById("animateDraw").disabled = true;
+      status.textContent = reducedMotion ? "快速模擬揭曉中…" : "30 秒模擬開球倒數中…";
+      document.getElementById("machineState").textContent = reducedMotion ? "模擬落球中" : "模擬倒數 3 秒";
+      document.getElementById("drawMachine").classList.add("drawing");
+      document.getElementById("celebration").hidden = true;
+      document.getElementById("winBalls").innerHTML = numbers
+        .map((number) => '<span class="win-ball">' + number + "</span>").join("");
+      document.getElementById("machineProgressBar").style.width = "0%";
+      document.getElementById("machineProgress").setAttribute("aria-valuenow", "0");
+      if (reducedMotion) {
+        countdown.hidden = true;
+      } else {
+        countdown.textContent = "3";
+        countdown.hidden = false;
+        ["2", "1"].forEach((value, index) => {
+          animationTimers.push(window.setTimeout(() => {
+            if (runId !== animationRunId) return;
+            countdown.textContent = value;
+            document.getElementById("machineState").textContent = "模擬倒數 " + value + " 秒";
+          }, 1000 * (index + 1)));
+        });
+        animationTimers.push(window.setTimeout(() => {
+          if (runId !== animationRunId) return;
+          countdown.hidden = true;
+          document.getElementById("machineState").textContent = "模擬球號逐顆落下中";
+        }, countdownDuration));
+      }
+      balls.forEach((ball) => {
+        ball.textContent = "?";
+        ball.classList.remove("revealed", "dropping", "rolling");
+        ball.classList.add("pending");
+      });
+      balls.forEach((ball, index) => {
+        animationTimers.push(window.setTimeout(() => {
+          if (runId !== animationRunId) return;
+          ball.classList.remove("pending", "rolling", "revealed");
+          ball.classList.add("dropping");
+          ball.textContent = numbers[index];
+          document.getElementById("machineProgressBar").style.width =
+            ((index + 1) / balls.length * 100) + "%";
+          document.getElementById("machineProgress").setAttribute("aria-valuenow", String(index + 1));
+          document.getElementById("machineState").textContent =
+            "模擬落球 " + (index + 1) + " / 6";
+        }, countdownDuration + revealInterval * index));
+      });
+      animationTimers.push(window.setTimeout(() => {
+        if (runId !== animationRunId) return;
+        document.getElementById("drawMachine").classList.add("money-raining");
+        document.getElementById("machineState").textContent = "新台幣紙鈔雨 · 模擬特效";
+        status.textContent = "NT$紙鈔特效中 · 參考號碼非中獎結果";
+      }, moneyRainStart));
+      animationTimers.push(window.setTimeout(() => {
+        if (runId !== animationRunId) return;
+        document.getElementById("drawMachine").classList.add("coins-rising");
+        document.getElementById("machineState").textContent = "NT$紙鈔特效覆蓋金球中";
+      }, coinFloodStart));
+      animationTimers.push(window.setTimeout(() => {
+        if (runId !== animationRunId) return;
+        document.getElementById("drawMachine").classList.add("gold-flashing");
+        document.getElementById("machineState").textContent = "金光賀喜 · 模擬收尾";
+      }, goldFlashStart));
+      animationTimers.push(window.setTimeout(() => {
+        if (runId !== animationRunId) return;
+        countdown.hidden = true;
+        document.getElementById("drawMachine").classList.remove(
+          "drawing", "money-raining", "coins-rising", "gold-flashing"
+        );
+        document.getElementById("celebration").hidden = false;
+        document.body.classList.add("celebration-open");
+        status.textContent = reducedMotion
+          ? "快速模擬完成 · 非實際開獎結果"
+          : "30 秒模擬完成 · 並非實際開獎結果";
+        document.getElementById("machineState").textContent = "模擬完成 · 非官方開獎";
+        document.getElementById("animateDraw").disabled = false;
+        animationTimers = [];
+        document.getElementById("closeCelebration").focus();
+      }, totalDuration));
+    }
+
+    async function syncData() {
+      if (syncing) return;
+      cancelDrawAnimation();
+      document.getElementById("animateDraw").disabled = true;
+      syncing = true;
+      refreshButton.disabled = true;
+      refreshButton.innerHTML = '<span aria-hidden="true">↻</span> 同步中…';
+      setSyncMessage("正在同步官方資料", false);
+      document.getElementById("machineState").textContent = "同步及格式校驗中";
+      document.getElementById("forecastBalls").classList.add("loading");
+      try {
+        const freshDraws = await loadAllDraws();
+        draws = freshDraws;
+        renderDashboard(draws);
+        lastSyncTime = Date.now();
+        setSyncMessage("官方資料同步完成 · 格式校驗通過", false);
+      } catch (error) {
+        setSyncMessage(error.message || "同步失敗，請檢查網路後重試。", true);
+        document.getElementById("machineState").textContent =
+          draws.length ? "同步失敗 · 保留已載入資料" : "同步失敗 · 等待重試";
+      } finally {
+        syncing = false;
+        refreshButton.disabled = false;
+        refreshButton.innerHTML = '<span aria-hidden="true">↻</span> 立即同步資料';
+        document.getElementById("forecastBalls").classList.remove("loading");
+        document.getElementById("animateDraw").disabled = forecastNumbers.length !== 6;
+      }
+    }
+
+    function windowLabel(value) {
+      return value === "all" ? "全部歷史" : "近" + Number(value) / 365 + "年";
+    }
+
+    function windowDraws(history, anchorDate, selectedWindow) {
+      if (selectedWindow === "all") return history;
+      const cutoff = new Date(anchorDate);
+      cutoff.setDate(cutoff.getDate() - Number(selectedWindow));
+      const sample = history.filter((draw) => draw.date >= cutoff);
+      return sample.length ? sample : history;
+    }
+
+    function calculateScores(training, anchorDate, selectedWindow) {
+      const sample = windowDraws(training, anchorDate, selectedWindow);
+      const sampleCounts = Array(50).fill(0);
+      const allCounts = Array(50).fill(0);
+      sample.forEach((draw) => draw.numbers.forEach((number) => { sampleCounts[number] += 1; }));
+      training.forEach((draw) => draw.numbers.forEach((number) => { allCounts[number] += 1; }));
+      return Array.from({ length: 49 }, (_, index) => {
+        const number = index + 1;
+        return {
+          number,
+          score: .7 * sampleCounts[number] / sample.length +
+            .3 * allCounts[number] / training.length,
+          recentCount: sampleCounts[number]
+        };
+      }).sort((a, b) => b.score - a.score || a.number - b.number);
+    }
+
+    function normalizeScores(scores) {
+      const values = scores.map((item) => item.score);
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const range = max - min || 1;
+      return scores.map((item) => ({ number: item.number, score: (item.score - min) / range }));
+    }
+
+    function calculateTechniqueScores(training, anchorDate, selectedWindow, technique, weights) {
+      const recent = windowDraws(training, anchorDate, selectedWindow);
+      const recentCounts = Array(50).fill(0);
+      const allCounts = Array(50).fill(0);
+      const lastSeen = Array(50).fill(-1);
+      const pairSupport = Array(50).fill(0);
+      const tripleSupport = Array(50).fill(0);
+      const ewma = Array(50).fill(0);
+      const intervalIndices = Array.from({ length: 50 }, () => []);
+      const transition = Array.from({ length: 50 }, () => Array(50).fill(0));
+      const transitionTotals = Array(50).fill(0);
+      const alpha = .12;
+
+      recent.forEach((draw) => draw.numbers.forEach((number) => { recentCounts[number] += 1; }));
+      training.forEach((draw, index) => {
+        draw.numbers.forEach((number) => {
+          allCounts[number] += 1;
+          ewma[number] = alpha * 1 + (1 - alpha) * ewma[number];
+          lastSeen[number] = index;
+        });
+        for (let number = 1; number <= 49; number += 1) {
+          if (!draw.numbers.includes(number)) ewma[number] *= (1 - alpha);
+        }
+        if (index > 0) {
+          training[index - 1].numbers.forEach((from) => {
+            draw.numbers.forEach((to) => {
+              transition[from][to] += 1;
+              transitionTotals[from] += 1;
+            });
+          });
+        }
+      });
+
+      const pairCounts = new Map();
+      const tripleCounts = new Map();
+      recent.forEach((draw) => {
+        for (let i = 0; i < draw.numbers.length; i += 1) {
+          for (let j = i + 1; j < draw.numbers.length; j += 1) {
+            const key = draw.numbers[i] + "-" + draw.numbers[j];
+            pairCounts.set(key, (pairCounts.get(key) || 0) + 1);
+          }
+        }
+        for (let i = 0; i < draw.numbers.length; i += 1) {
+          for (let j = i + 1; j < draw.numbers.length; j += 1) {
+            for (let k = j + 1; k < draw.numbers.length; k += 1) {
+              const key = draw.numbers[i] + "-" + draw.numbers[j] + "-" + draw.numbers[k];
+              tripleCounts.set(key, (tripleCounts.get(key) || 0) + 1);
+            }
+          }
+        }
+      });
+      pairCounts.forEach((count, key) => {
+        const parts = key.split("-").map(Number);
+        pairSupport[parts[0]] += count;
+        pairSupport[parts[1]] += count;
+      });
+      tripleCounts.forEach((count, key) => {
+        key.split("-").map(Number).forEach((number) => { tripleSupport[number] += count; });
+      });
+
+      const omissions = Array.from({ length: 49 }, (_, index) => {
+        const number = index + 1;
+        return lastSeen[number] < 0 ? training.length : training.length - 1 - lastSeen[number];
+      });
+      const maxOmission = Math.max(1, ...omissions);
+      const lastDraw = training[training.length - 1];
+      const markov = Array(50).fill(0);
+      if (lastDraw) {
+        lastDraw.numbers.forEach((from) => {
+          for (let to = 1; to <= 49; to += 1) {
+            markov[to] += transitionTotals[from]
+              ? transition[from][to] / transitionTotals[from] : 0;
+          }
+        });
+      }
+      const intervalAverage = Array(50).fill(0);
+      const intervalScore = Array(50).fill(0);
+      training.forEach((draw, index) => {
+        draw.numbers.forEach((number) => {
+          intervalIndices[number].push(index);
+        });
+      });
+      for (let number = 1; number <= 49; number += 1) {
+        const gaps = intervalIndices[number].slice(1).map((value, index) =>
+          value - intervalIndices[number][index]);
+        intervalAverage[number] = gaps.length
+          ? gaps.reduce((sum, value) => sum + value, 0) / gaps.length : training.length;
+        intervalScore[number] = 1 / (1 + Math.abs(omissions[number - 1] - intervalAverage[number]));
+      }
+
+      const base = Array.from({ length: 49 }, (_, index) => {
+        const number = index + 1;
+        const recentRate = recentCounts[number] / Math.max(1, recent.length);
+        const allRate = allCounts[number] / Math.max(1, training.length);
+        const omission = omissions[number - 1];
+        const bayes = (allCounts[number] + 1) / (training.length * 6 + 49);
+        const expected = training.length * 6 / 49;
+        const chi = Math.abs(allCounts[number] - expected) / Math.sqrt(Math.max(1, expected));
+        const randomForest = Array.from({ length: 5 }, (_, tree) => {
+          const feature = tree % 3 === 0 ? recentRate : tree % 3 === 1 ? omission / maxOmission : ewma[number];
+          const threshold = tree % 3 === 0 ? .12 : tree % 3 === 1 ? .5 : .04;
+          return feature >= threshold ? 1 : 0;
+        }).reduce((sum, value) => sum + value, 0) / 5;
+        const xgBoost = bayes + .18 * (ewma[number] - bayes) + .08 * (recentRate - allRate);
+        return {
+          number,
+          frequency: .7 * recentRate + .3 * allRate,
+          omission: omission / maxOmission,
+          pair: pairSupport[number] / Math.max(1, pairCounts.size),
+          triple: tripleSupport[number] / Math.max(1, tripleCounts.size),
+          bayes,
+          ewma: ewma[number],
+          markov: markov[number],
+          chi,
+          interval: intervalScore[number],
+          randomForest,
+          xgBoost,
+          combination: .35 * (1 - Math.abs(number - 25) / 24) + .65 * bayes
+        };
+      });
+
+      const techniqueScores = [
+        (item) => item.bayes,
+        (item) => item.ewma,
+        (item) => item.markov,
+        (item) => item.frequency,
+        (item) => item.randomForest,
+        (item) => item.xgBoost,
+        (item) => item.chi,
+        (item) => item.interval,
+        (item) => item.pair,
+        (item) => item.triple,
+        (item) => item.combination,
+        (item) => item.frequency
+      ];
+
+      if (technique === 3) {
+        let seed = (training.length * 7919 + Math.round(anchorDate.getTime() / 86400000)) % 2147483647;
+        const random = () => {
+          seed = (seed * 48271) % 2147483647;
+          return seed / 2147483647;
+        };
+        const monteCarlo = Array(50).fill(0);
+        const weightsForMonteCarlo = base.map((item) => Math.max(.001, item.bayes + item.ewma));
+        for (let simulation = 0; simulation < 450; simulation += 1) {
+          const picked = [];
+          while (picked.length < 6) {
+            const total = weightsForMonteCarlo.reduce((sum, value, index) =>
+              sum + (picked.includes(index + 1) ? 0 : value), 0);
+            let cursor = random() * total;
+            for (let number = 1; number <= 49; number += 1) {
+              if (picked.includes(number)) continue;
+              cursor -= weightsForMonteCarlo[number - 1];
+              if (cursor <= 0) {
+                picked.push(number);
+                break;
+              }
+            }
+          }
+          picked.forEach((number) => { monteCarlo[number] += 1; });
+        }
+        return base.map((item) => ({
+          number: item.number,
+          score: monteCarlo[item.number] / 450
+        })).sort((a, b) => b.score - a.score || a.number - b.number);
+      }
+
+      if (technique === 11) {
+        const activeWeights = weights && weights.length === 11
+          ? weights : Array(11).fill(1 / 11);
+        return base.map((item, index) => ({
+          number: item.number,
+          score: techniqueScores.slice(0, 11).reduce((sum, scorer, engineIndex) =>
+            sum + normalizeScores(base.map((entry) => ({
+              number: entry.number,
+              score: scorer(entry)
+            })))[index].score * activeWeights[engineIndex], 0)
+        })).sort((a, b) => b.score - a.score || a.number - b.number);
+      }
+
+      return base.map((item) => ({
+        number: item.number,
+        score: techniqueScores[technique](item)
+      })).sort((a, b) => b.score - a.score || a.number - b.number);
+    }
+
+    function runEngineBacktest(history, selectedWindow) {
+      const chronological = history.slice().sort((a, b) => a.date - b.date);
+      const firstTest = Math.max(1, chronological.length - 100);
+      const results = Array.from({ length: 12 }, () => ({ matched: 0, tested: 0 }));
+      for (let index = firstTest; index < chronological.length; index += 1) {
+        const target = chronological[index];
+        const training = chronological.slice(0, index);
+        for (let technique = 0; technique < 12; technique += 1) {
+          const picks = calculateTechniqueScores(training, target.date, selectedWindow, technique)
+            .slice(0, 6).map((item) => item.number);
+          results[technique].matched += picks.filter((number) => target.numbers.includes(number)).length;
+          results[technique].tested += 6;
+        }
+      }
+      return results;
+    }
+
+    function buildCandidateSets(history, selectedWindow, weights) {
+      const chronological = history.slice().sort((a, b) => a.date - b.date);
+      const latest = chronological[chronological.length - 1];
+      const ensemble = calculateTechniqueScores(chronological, latest.date, selectedWindow, 11, weights);
+      const candidates = ensemble.slice(0, 24);
+      const sets = [];
+      const used = new Set();
+      for (let setIndex = 0; setIndex < 10; setIndex += 1) {
+        let seed = (history.length * 7919 + setIndex * 104729) % 2147483647;
+        const random = () => {
+          seed = (seed * 48271) % 2147483647;
+          return seed / 2147483647;
+        };
+        let best = null;
+        for (let attempt = 0; attempt < 80; attempt += 1) {
+          const pool = candidates.map((item) => ({ ...item }));
+          const picked = [];
+          while (picked.length < 6) {
+            const total = pool.reduce((sum, item) => sum + item.score + .02, 0);
+            let cursor = random() * total;
+            let chosenIndex = pool.length - 1;
+            for (let index = 0; index < pool.length; index += 1) {
+              cursor -= pool[index].score + .02;
+              if (cursor <= 0) {
+                chosenIndex = index;
+                break;
+              }
+            }
+            picked.push(pool.splice(chosenIndex, 1)[0]);
+          }
+          picked.sort((a, b) => a.number - b.number);
+          const numbers = picked.map((item) => item.number);
+          const key = numbers.join("-");
+          if (used.has(key)) continue;
+          const oddCount = numbers.filter((number) => number % 2).length;
+          const lowCount = numbers.filter((number) => number <= 24).length;
+          const sum = numbers.reduce((total, number) => total + number, 0);
+          const consecutive = numbers.slice(1).filter((number, index) =>
+            number === numbers[index] + 1).length;
+          const quality = picked.reduce((total, item) => total + item.score, 0) -
+            Math.abs(oddCount - 3) * .08 - Math.abs(lowCount - 3) * .08 -
+            Math.abs(sum - 150) / 100 - consecutive * .04;
+          if (!best || quality > best.quality) best = { numbers, quality };
+        }
+        if (!best) best = { numbers: candidates.slice(0, 6).map((item) => item.number), quality: 0 };
+        used.add(best.numbers.join("-"));
+        sets.push({ numbers: best.numbers, score: best.quality });
+      }
+      return sets;
+    }
+
+    function renderModelLab(history, selectedWindow) {
+      const techniqueNames = [
+        "貝葉斯機率模型", "指數加權移動平均", "馬可夫狀態分析", "蒙地卡羅模擬",
+        "隨機森林模型", "XGBoost 模型", "頻率分布檢定", "間隔週期分析",
+        "兩碼關聯分析", "三碼關聯分析", "組合最佳化演算法", "滾動式回測"
+      ];
+      const performances = runEngineBacktest(history, selectedWindow);
+      const rawWeights = performances.slice(0, 11).map((item) => item.tested
+        ? item.matched / item.tested + .01 : .01);
+      const weightSum = rawWeights.reduce((sum, value) => sum + value, 0);
+      const weights = rawWeights.map((value) => value / weightSum);
+      const ranked = performances.map((item, index) => ({
+        engineIndex: index,
+        name: techniqueNames[index],
+        hitRate: item.tested ? item.matched / item.tested * 100 : 0,
+        weight: index === 11 ? 1 : weights[index]
+      })).sort((a, b) => b.hitRate - a.hitRate);
+
+      document.getElementById("modelLeaderboard").innerHTML = ranked.map((item, index) =>
+        '<div class="model-row"><span class="model-rank">' + (index + 1) +
+        '</span><span>' + item.name + '</span><span class="model-score">' +
+        item.hitRate.toFixed(2) + '%</span><span class="model-weight">' +
+        (item.engineIndex === 11 ? "滾動融合" : (item.weight * 100).toFixed(1) + "% 權重") +
+        "</span></div>"
+      ).join("");
+
+      const candidateSets = buildCandidateSets(history, selectedWindow, weights);
+      document.getElementById("candidateSets").innerHTML = candidateSets.map((set, index) =>
+        '<div class="candidate-set"><strong>候選 ' + String(index + 1).padStart(2, "0") +
+        '</strong><div class="candidate-balls">' +
+        set.numbers.map((number) => "<span>" + String(number).padStart(2, "0") + "</span>").join("") +
+        '</div><span class="candidate-score">' + (set.score * 100).toFixed(1) + ' 分</span></div>'
+      ).join("");
+      document.getElementById("modelUpdateStatus").textContent =
+        "已依最近 " + Math.min(100, history.length - 1) + " 期回測自動調整權重";
+    }
+
+    function runWalkForwardBacktest(history, selectedWindow) {
+      const chronological = history.slice().sort((a, b) => a.date - b.date);
+      const firstTest = Math.max(1, chronological.length - 100);
+      let testedDraws = 0;
+      let matchedNumbers = 0;
+      for (let index = firstTest; index < chronological.length; index += 1) {
+        const target = chronological[index];
+        const training = chronological.slice(0, index);
+        const picks = calculateScores(training, target.date, selectedWindow)
+          .slice(0, 6).map((item) => item.number);
+        matchedNumbers += picks.filter((number) => target.numbers.includes(number)).length;
+        testedDraws += 1;
+      }
+      return { testedDraws, matchedNumbers };
+    }
+
+    function combinationCount(numberCount, chooseCount) {
+      if (numberCount < chooseCount) return 0;
+      let result = 1;
+      for (let index = 1; index <= chooseCount; index += 1) {
+        result = result * (numberCount - index + 1) / index;
+      }
+      return Math.round(result);
+    }
+
+    function renderNumberGrid() {
+      const maxCount = Math.max(1, ...activeNumberCounts.slice(1));
+      document.getElementById("numberGrid").innerHTML = Array.from({ length: 49 }, (_, index) => {
+        const number = index + 1;
+        const count = activeNumberCounts[number];
+        const omission = activeOmissions[number];
+        const ratio = count / maxCount;
+        const heat = ratio >= .75 ? 3 : ratio >= .5 ? 2 : ratio >= .25 ? 1 : 0;
+        const selected = selectedNumbers.has(number);
+        const label = String(number).padStart(2, "0");
+        return '<button class="number-tile heat-' + heat + (selected ? " selected" : "") +
+          '" type="button" data-number="' + number + '" aria-pressed="' + selected +
+          '" title="號碼 ' + label + '：分析期出現 ' + count + ' 次，距最近開出 ' + omission +
+          ' 期"><strong>' + label + "</strong><small>" + count + " 次</small><small>遺漏 " +
+          omission + " 期</small></button>";
+      }).join("");
+      document.getElementById("selectionCount").textContent =
+        "已選 " + selectedNumbers.size + " / 10 個號碼";
+    }
+
+    function renderCoverage() {
+      const count = selectedNumbers.size;
+      const combinations = combinationCount(count, 6);
+      if (count < 6) {
+        document.getElementById("coverageResult").textContent =
+          "再選 " + (6 - count) + " 個號碼即可計算六碼組合覆蓋率。選號不會預測或保證中獎。";
+        return;
+      }
+      const odds = TOTAL_COMBINATIONS / combinations;
+      const rate = combinations / TOTAL_COMBINATIONS * 100;
+      const selected = selectedNumbers;
+      const historicalHits = draws.filter((draw) =>
+        draw.numbers.every((number) => selected.has(number))
+      ).length;
+      document.getElementById("coverageResult").textContent =
+        count + " 個選號可形成 " + combinations.toLocaleString("zh-TW") +
+        " 組互異六碼組合；理論頭獎組合覆蓋率 " + rate.toFixed(6) +
+        "%（約 1 / " + Math.round(odds).toLocaleString("zh-TW") +
+        "）。歷史上有 " + historicalHits +
+        " 期的六個主號全落在此範圍；過去紀錄不代表未來，且未計算購買成本。";
+    }
+
+    function renderHistogram(title, labels, counts) {
+      const maximum = Math.max(1, ...counts);
+      return '<div class="histogram"><div class="histogram-title">' + title + "</div>" +
+        counts.map((count, index) =>
+          '<div class="histogram-row"><span>' + labels[index] +
+          '</span><div class="meter"><span style="width:' +
+          (count / maximum * 100).toFixed(1) + '%"></span></div><span>' + count +
+          "</span></div>"
+        ).join("") + "</div>";
+    }
+
+    function renderHistoryPage() {
+      const issue = document.getElementById("issueSearch").value.trim();
+      const from = document.getElementById("dateFrom").value;
+      const to = document.getElementById("dateTo").value;
+      const rows = document.getElementById("historyRows");
+      if (from && to && from > to) {
+        document.getElementById("historyMessage").textContent = "起始日期不可晚於結束日期。";
+        rows.innerHTML = '<tr><td class="muted" colspan="4">請修正日期範圍</td></tr>';
+        document.getElementById("historyPageLabel").textContent = "—";
+        document.getElementById("historyPrev").disabled = true;
+        document.getElementById("historyNext").disabled = true;
+        return;
+      }
+      const filtered = draws.filter((draw) =>
+        (!issue || draw.issue.includes(issue)) &&
+        (!from || draw.dateText >= from) &&
+        (!to || draw.dateText <= to)
+      );
+      const pageCount = Math.max(1, Math.ceil(filtered.length / HISTORY_PAGE_SIZE));
+      historyPage = Math.min(historyPage, pageCount);
+      const start = (historyPage - 1) * HISTORY_PAGE_SIZE;
+      const pageRows = filtered.slice(start, start + HISTORY_PAGE_SIZE);
+      rows.innerHTML = pageRows.length ? pageRows.map((draw) =>
+        "<tr><td>" + escapeHtml(draw.issue) + "</td><td>" + draw.dateText +
+        '</td><td class="number-text">' + draw.numbers.map((number) =>
+          '<span class="history-ball">' + String(number).padStart(2, "0") + "</span>"
+        ).join("") +
+        '</td><td class="special">' + draw.special + "</td></tr>"
+      ).join("") : '<tr><td class="muted" colspan="4">沒有符合條件的開獎資料</td></tr>';
+      document.getElementById("historyMessage").textContent =
+        "符合 " + filtered.length.toLocaleString("zh-TW") + " 期";
+      document.getElementById("historyPageLabel").textContent =
+        "第 " + historyPage + " / " + pageCount + " 頁";
+      document.getElementById("historyPrev").disabled = historyPage <= 1;
+      document.getElementById("historyNext").disabled = historyPage >= pageCount;
+    }
+
+    function renderDashboard(history) {
+      const latest = history[0];
+      const oldest = history[history.length - 1];
+      const selectedWindow = windowSelect.value;
+      const selectedWindowLabel = windowLabel(selectedWindow);
+      const sample = windowDraws(history, new Date(), selectedWindow);
+      const countsRecent = Array(50).fill(0);
+      const omissions = Array(50).fill(history.length);
+      const pairCounts = new Map();
+      const oddMix = Array(7).fill(0);
+      const largeMix = Array(7).fill(0);
+      const sumMix = Array(6).fill(0);
+      const tailMix = Array(10).fill(0);
+      let odd = 0;
+      let even = 0;
+      let low = 0;
+      let high = 0;
+      let sumTotal = 0;
+
+      history.forEach((draw, index) => {
+        draw.numbers.forEach((number) => {
+          if (omissions[number] === history.length) omissions[number] = index;
+        });
+      });
+      sample.forEach((draw) => {
+        let sum = 0;
+        let oddCount = 0;
+        let largeCount = 0;
+        draw.numbers.forEach((number) => {
+          countsRecent[number] += 1;
+          tailMix[number % 10] += 1;
+          sum += number;
+          if (number % 2) {
+            odd += 1;
+            oddCount += 1;
+          }
+          else even += 1;
+          if (number <= 24) low += 1;
+          else {
+            high += 1;
+            largeCount += 1;
+          }
+        });
+        sumTotal += sum;
+        oddMix[oddCount] += 1;
+        largeMix[largeCount] += 1;
+        const sumGroup = sum <= 119 ? 0 : sum <= 139 ? 1 : sum <= 159 ? 2 :
+          sum <= 179 ? 3 : sum <= 199 ? 4 : 5;
+        sumMix[sumGroup] += 1;
+        for (let i = 0; i < draw.numbers.length; i += 1) {
+          for (let j = i + 1; j < draw.numbers.length; j += 1) {
+            const key = draw.numbers[i] + "-" + draw.numbers[j];
+            pairCounts.set(key, (pairCounts.get(key) || 0) + 1);
+          }
+        }
+      });
+
+      const scores = calculateScores(history, new Date(), selectedWindow);
+      const prediction = scores.slice(0, 6).map((item) => item.number).sort((a, b) => a - b);
+      forecastNumbers = prediction;
+      const hottest = scores.slice().sort((a, b) => a.recentCount - b.recentCount || a.number - b.number);
+      const coldest = hottest.slice(0, 5);
+      const hotNumbers = hottest.slice(-5).reverse();
+      const pairs = Array.from(pairCounts.entries())
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "en"))
+        .slice(0, 5);
+
+      document.getElementById("forecastBalls").innerHTML = prediction
+        .map((number) => '<span class="ball">' + number + "</span>").join("");
+      document.getElementById("machineState").textContent = "資料已載入 · 模擬待命";
+      document.getElementById("animateDraw").disabled = false;
+      document.getElementById("animationStatus").textContent = "動畫展示參考號碼，不代表實際開獎";
+      document.getElementById("drawCount").textContent = history.length.toLocaleString("zh-TW") + " 期";
+      document.getElementById("lastIssue").textContent = latest.issue;
+      document.getElementById("lastDate").textContent = latest.dateText;
+      document.getElementById("dateRange").textContent = oldest.dateText.slice(0, 4) + " – " + latest.dateText.slice(0, 4);
+      document.getElementById("sampleSize").textContent = selectedWindowLabel + " · " + sample.length + " 期";
+      document.getElementById("windowLabel").textContent = selectedWindowLabel;
+      document.getElementById("windowSubtitle").textContent = selectedWindowLabel + "主號出現次數";
+      document.getElementById("frequencySubtitle").textContent = selectedWindowLabel + "出現次數最多的 10 個主號";
+      document.getElementById("distributionSubtitle").textContent = selectedWindowLabel + "開獎分布概況";
+      document.getElementById("pairsSubtitle").textContent = selectedWindowLabel + "同一期共現次數最多的號碼對";
+      document.getElementById("numberBoardMeta").textContent =
+        selectedWindowLabel + "頻次 · 遺漏按全部歷史期數";
+      document.getElementById("hotList").innerHTML = hotNumbers
+        .map((item) => item.number + " <small>(" + item.recentCount + ")</small>").join("　");
+      document.getElementById("coldList").innerHTML = coldest
+        .map((item) => item.number + " <small>(" + item.recentCount + ")</small>").join("　");
+
+      const maxCount = Math.max(1, ...hotNumbers.slice().concat(coldest).map((item) => item.recentCount));
+      const frequencyOrder = hottest.slice().reverse();
+      document.getElementById("frequencyBars").innerHTML = frequencyOrder.slice(0, 10).map((item) =>
+        '<div class="meter-row"><span>' + item.number + '</span><div class="meter"><span style="width:' +
+        (item.recentCount / maxCount * 100).toFixed(1) + '%"></span></div><span>' +
+        item.recentCount + "</span></div>"
+      ).join("");
+      activeNumberCounts = countsRecent;
+      activeOmissions = omissions;
+      renderNumberGrid();
+      renderCoverage();
+
+      document.getElementById("distribution").innerHTML =
+        '<div class="distribution-item"><span>奇數 / 偶數（每期平均）</span><strong>' +
+        (odd / sample.length).toFixed(1) + " / " + (even / sample.length).toFixed(1) +
+        '</strong></div><div class="distribution-item"><span>小號 1–24 / 大號 25–49</span><strong>' +
+        (low / sample.length).toFixed(1) + " / " + (high / sample.length).toFixed(1) +
+        '</strong></div><div class="distribution-item"><span>主號平均和值</span><strong>' +
+        (sumTotal / sample.length).toFixed(1) +
+        '</strong></div><div class="distribution-item"><span>最近一期和值</span><strong>' +
+        latest.numbers.reduce((sum, number) => sum + number, 0) + "</strong></div>";
+      document.getElementById("mixingChart").innerHTML =
+        renderHistogram("奇數個數（0–6）", ["0","1","2","3","4","5","6"], oddMix) +
+        renderHistogram("大號個數（0–6）", ["0","1","2","3","4","5","6"], largeMix) +
+        renderHistogram("和值區間", ["≤119","120–139","140–159","160–179","180–199","≥200"], sumMix) +
+        renderHistogram("主號尾數（0–9）", ["0","1","2","3","4","5","6","7","8","9"], tailMix);
+
+      document.getElementById("pairs").innerHTML = pairs.map(([pair, count]) =>
+        '<div class="pair-row"><strong>' + pair + '</strong><span>' + count + " 次</span></div>"
+      ).join("");
+      const backtest = runWalkForwardBacktest(history, selectedWindow);
+      const testedNumbers = backtest.testedDraws * 6;
+      document.getElementById("backtestSample").textContent = "最近 " + backtest.testedDraws + " 期 · 逐期前推";
+      document.getElementById("backtestRate").textContent = testedNumbers
+        ? (backtest.matchedNumbers / testedNumbers * 100).toFixed(2) + "%"
+        : "資料不足";
+      document.getElementById("hitRateTop").textContent = testedNumbers
+        ? (backtest.matchedNumbers / testedNumbers * 100).toFixed(2) + "%"
+        : "資料不足";
+      document.getElementById("hitCountTop").textContent = testedNumbers
+        ? backtest.matchedNumbers + " / " + testedNumbers + " 個主號"
+        : "可用回測樣本不足";
+      if (history.length > 1) {
+        const latestTraining = history.slice(1);
+        const previousPrediction = calculateScores(latestTraining, latest.date, selectedWindow)
+          .slice(0, 6).map((item) => item.number);
+        const latestMatches = previousPrediction.filter((number) => latest.numbers.includes(number));
+        document.getElementById("lastDrawHitRate").textContent =
+          (latestMatches.length / 6 * 100).toFixed(1) + "%";
+        document.getElementById("lastDrawHitDetail").textContent =
+          "命中 " + latestMatches.length + " / 6 · 第 " + latest.issue + " 期回測";
+      } else {
+        document.getElementById("lastDrawHitRate").textContent = "資料不足";
+        document.getElementById("lastDrawHitDetail").textContent = "需有至少兩期開獎資料";
+      }
+      document.getElementById("backtestHits").textContent = testedNumbers
+        ? backtest.matchedNumbers + " / " + testedNumbers
+        : "—";
+      document.getElementById("backtestAverage").textContent = backtest.testedDraws
+        ? (backtest.matchedNumbers / backtest.testedDraws).toFixed(2) + " / 6"
+        : "—";
+      document.getElementById("backtestNote").textContent =
+        "回測範圍為最近 " + backtest.testedDraws +
+        " 期，預測每次只使用該期以前的資料；隨機選 6 號的號碼命中率理論基準約 12.24%。" +
+        "回測只描述過去樣本，不代表未來表現，也不能證明 95% 中獎準確率。";
+      renderModelLab(history, selectedWindow);
+      renderHistoryPage();
+      document.getElementById("updatedAt").textContent = "同步時間 " +
+        new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    refreshButton.addEventListener("click", syncData);
+    document.getElementById("animateDraw").addEventListener("click", playDrawAnimation);
+    document.getElementById("closeCelebration").addEventListener("click", closeCelebration);
+    document.getElementById("celebration").addEventListener("click", (event) => {
+      if (event.target === event.currentTarget) closeCelebration();
+    });
+    document.getElementById("celebration").addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeCelebration();
+      } else if (event.key === "Tab") {
+        event.preventDefault();
+        document.getElementById("closeCelebration").focus();
+      }
+    });
+    windowSelect.addEventListener("change", () => {
+      if (draws.length) {
+        cancelDrawAnimation();
+        renderDashboard(draws);
+      }
+    });
+    document.getElementById("numberGrid").addEventListener("click", (event) => {
+      const tile = event.target.closest("button[data-number]");
+      if (!tile) return;
+      const number = Number(tile.dataset.number);
+      if (selectedNumbers.has(number)) selectedNumbers.delete(number);
+      else if (selectedNumbers.size >= 10) {
+        document.getElementById("coverageResult").textContent =
+          "最多可選 10 個號碼。先清除部分選號，再繼續試算。";
+        return;
+      } else selectedNumbers.add(number);
+      renderNumberGrid();
+      renderCoverage();
+    });
+    document.getElementById("usePrediction").addEventListener("click", () => {
+      selectedNumbers = new Set(forecastNumbers);
+      renderNumberGrid();
+      renderCoverage();
+    });
+    document.getElementById("clearSelection").addEventListener("click", () => {
+      selectedNumbers.clear();
+      renderNumberGrid();
+      renderCoverage();
+    });
+    document.getElementById("historyFilter").addEventListener("submit", (event) => {
+      event.preventDefault();
+      historyPage = 1;
+      renderHistoryPage();
+    });
+    document.getElementById("resetHistory").addEventListener("click", () => {
+      document.getElementById("issueSearch").value = "";
+      document.getElementById("dateFrom").value = "";
+      document.getElementById("dateTo").value = "";
+      historyPage = 1;
+      renderHistoryPage();
+    });
+    document.getElementById("historyPrev").addEventListener("click", () => {
+      historyPage = Math.max(1, historyPage - 1);
+      renderHistoryPage();
+    });
+    document.getElementById("historyNext").addEventListener("click", () => {
+      historyPage += 1;
+      renderHistoryPage();
+    });
+    window.setInterval(() => {
+      if (Date.now() - lastSyncTime >= REFRESH_INTERVAL) syncData();
+    }, 60 * 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && Date.now() - lastSyncTime >= REFRESH_INTERVAL) syncData();
+    });
+    syncData();
+  </script>
+</body>
+</html>
