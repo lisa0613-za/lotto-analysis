@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f3e8">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t1kEywzULchpuFQJryIaxaxorQCoMubefarwlH092+s='; script-src-attr 'none'; style-src 'sha256-IVZgmlFxlz8YN5dWNfAjZq0uF8T6cAMI1l9ZEBvqQrU=' 'sha256-xqfICA33JaPt2y3g5txWxfOxzK1Six60J519k/cK2Qc=' 'sha256-KHDMgrcph2tiJbCPpFuXfRbKfKGjWCDGHrQCpQAAPNE=' 'sha256-vkRwYyV/k7ya9dAjJhj4kZ7LgGrfwALMijdeZri7txU='; style-src-attr 'unsafe-inline'; connect-src https://api.taiwanlottery.com; img-src 'self'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-attr 'none'; style-src 'unsafe-inline'; style-src-attr 'unsafe-inline'; connect-src https://api.taiwanlottery.com; img-src 'self'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()">
   <title>樂透數據分析室・大樂透趨勢</title>
   <style>
@@ -1255,13 +1255,6 @@
     main { width: min(1280px, calc(100% - 40px)); padding-top: 22px; }
     header { margin-bottom: 28px; }
     .header-tools { display: flex; align-items: center; gap: 16px; }
-    .creator-credit {
-      color: #8d6a34;
-      font-size: .68rem;
-      font-weight: 750;
-      letter-spacing: .12em;
-      white-space: nowrap;
-    }
     .brand { color: #2b302d; letter-spacing: .04em; }
     .brand-mark {
       border: 1px solid #ddbc72;
@@ -1656,7 +1649,6 @@
       main { width: min(100% - 24px, 1280px); padding-top: 16px; }
       header { margin-bottom: 18px; }
       .brand-blessing { display: none; }
-      .creator-credit { display: block; }
       .hero-copy { padding: 28px 23px; border-radius: 18px; }
       .hero-copy h1 { font-size: clamp(2.15rem, 12vw, 3.15rem); }
       .hero-signal { gap: 6px; }
@@ -1683,12 +1675,9 @@
     <header>
       <div class="brand"><span class="brand-mark">析</span><span>大樂透數據分析室</span><span class="brand-blessing">理性分析・公開資料</span></div>
       <div class="header-tools">
-        <span class="creator-credit">小小行雲兒製作</span>
         <div class="live"><span class="live-dot"></span><span id="connection">正在連線台彩資料</span></div>
       </div>
     </header>
-
-    <div class="floating-orbs" aria-hidden="true"><span class="orb orb-one">福</span><span class="orb orb-two">財</span><span class="orb orb-three">吉</span></div>
 
     <section class="hero">
       <div class="hero-copy">
@@ -1714,7 +1703,7 @@
       <article class="forecast">
         <div class="forecast-title">
           <div><p class="eyebrow">NEXT DRAW · MODEL SIGNAL</p><h2>下一期趨勢參考號碼</h2></div>
-          <span class="tag">12項技術・10組候選</span>
+          <span class="tag">官方資料・自動更新</span>
         </div>
         <div id="drawMachine" class="draw-machine">
           <div class="machine-readout">
@@ -1767,7 +1756,7 @@
       </article>
     </section>
 
-    <div class="notice"><strong>理性提醒：</strong>每期開獎彼此獨立，99% 精準或「必中」無法由歷史資料保證。大樂透六個主號全中的機率為 1 / 13,983,816；命中率卡片是歷史回測，不是未來保證。</div>
+    <div class="notice"><strong>理性提醒：</strong>每期開獎彼此獨立，歷史資料不能保證未來中獎。大樂透六個主號全中的機率為 1 / 13,983,816；所有回測命中率只描述過去表現，不是未來準確率。</div>
 
     <section class="stats" aria-label="資料概況">
       <article class="stat"><span class="stat-label">近 100 期回測命中率</span><strong id="hitRateTop">—</strong><small id="hitCountTop">待同步後計算</small></article>
@@ -1897,7 +1886,7 @@
         </ul>
       </article>
     </section>
-    <p class="footer">資料會在開啟頁面時同步，頁面保持開啟時每 15 分鐘檢查一次；關閉瀏覽器後不會在背景執行。只向台灣彩券官方 API 讀取，本頁無外部 JavaScript 套件、無個資上傳，統計引擎不接雲端 AI，也不保證中獎。</p>
+    <p class="footer">資料會在開啟頁面時同步，頁面保持開啟時每 5 分鐘檢查一次；關閉瀏覽器後不會在背景執行。只向台灣彩券官方 API 讀取，本頁無外部 JavaScript 套件、無個資上傳，統計引擎不接雲端 AI，也不保證中獎。</p>
   </main>
 
   <script>
@@ -1908,7 +1897,7 @@
     const PAGE_SIZE = 1000;
     const HISTORY_PAGE_SIZE = 10;
     const TOTAL_COMBINATIONS = 13983816;
-    const REFRESH_INTERVAL = 15 * 60 * 1000;
+    const REFRESH_INTERVAL = 5 * 60 * 1000;
     const connection = document.getElementById("connection");
     const refreshButton = document.getElementById("refresh");
     const windowSelect = document.getElementById("windowSelect");
@@ -2757,7 +2746,7 @@
       document.getElementById("backtestNote").textContent =
         "回測範圍為最近 " + backtest.testedDraws +
         " 期，預測每次只使用該期以前的資料；隨機選 6 號的號碼命中率理論基準約 12.24%。" +
-        "回測只描述過去樣本，不代表未來表現，也不能證明 95% 中獎準確率。";
+        "回測只描述過去樣本，不代表未來表現，也不能保證中獎。";
       renderModelLab(history, selectedWindow);
       renderHistoryPage();
       document.getElementById("updatedAt").textContent = "同步時間 " +
