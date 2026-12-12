@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f3e8">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-attr 'none'; style-src 'unsafe-inline'; style-src-attr 'unsafe-inline'; connect-src https://api.taiwanlottery.com; img-src 'self'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-attr 'none'; style-src 'unsafe-inline'; style-src-attr 'unsafe-inline'; connect-src 'self' https://api.taiwanlottery.com; img-src 'self'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()">
   <title>樂透數據分析室・大樂透趨勢</title>
   <style>
@@ -1964,6 +1964,20 @@
       return history;
     }
 
+    async function loadGeneratedDraws() {
+      const response = await fetch("data/latest.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("定時資料檔案尚未更新。");
+      const data = await response.json();
+      if (!data || !Array.isArray(data.draws) || data.draws.length < 1) {
+        throw new Error("定時資料檔案格式不完整。");
+      }
+      const history = data.draws.map(normalizeDraw).sort((a, b) => b.date - a.date);
+      if (new Set(history.map((draw) => draw.issue)).size !== history.length) {
+        throw new Error("定時資料包含重複期號。");
+      }
+      return history;
+    }
+
     function setSyncMessage(message, isError) {
       connection.textContent = message;
       connection.className = isError ? "error" : "";
@@ -2112,7 +2126,12 @@
       document.getElementById("machineState").textContent = "同步及格式校驗中";
       document.getElementById("forecastBalls").classList.add("loading");
       try {
-        const freshDraws = await loadAllDraws();
+        let freshDraws;
+        try {
+          freshDraws = await loadGeneratedDraws();
+        } catch (generatedError) {
+          freshDraws = await loadAllDraws();
+        }
         draws = freshDraws;
         renderDashboard(draws);
         lastSyncTime = Date.now();
