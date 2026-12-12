@@ -1167,6 +1167,11 @@
     .model-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px; }
     .model-subtitle { margin: 0 0 10px; color: #52665d; font-size: .78rem; font-weight: 750; }
     .model-list, .candidate-list { display: grid; gap: 8px; }
+    .model-decision { padding: 12px; border: 1px solid #dbe5df; border-radius: 11px; background: #f8fbf9; }
+    .model-decision strong { display: block; margin-bottom: 8px; color: #31564a; font-size: .78rem; }
+    .model-decision .decision-balls { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .model-decision .decision-balls span { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #d0b260; border-radius: 50%; color: #4d3e25; background: #fff7df; font-size: .75rem; font-weight: 850; }
+    .model-decision p { margin: 5px 0; color: #52665d; font-size: .76rem; line-height: 1.55; }
     .model-row { display: grid; grid-template-columns: 28px 1fr 76px 76px; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid #e2e5df; border-radius: 9px; background: #fafbf8; font-size: .76rem; }
     .model-rank { color: #a56e2c; font-weight: 900; }
     .model-score { color: #176b4f; font-weight: 800; text-align: right; }
@@ -1711,7 +1716,7 @@
           <div id="machineProgress" class="machine-progress" role="progressbar" aria-label="模擬號碼揭曉進度" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="machineProgressBar"></span></div>
           <div class="machine-foot"><span>依台彩公開歷史資料計算參考號</span><span>非官方抽獎流程</span></div>
         </div>
-        <p class="forecast-note">依 <span id="windowLabel">近一年</span>號碼頻率 70% + 全部歷史頻率 30% 排序。只是統計參考，不是中獎機率。</p>
+        <p class="forecast-note">智慧引擎會融合 <span id="windowLabel">近一年</span>頻率、遺漏／間隔、分布、兩碼／三碼關聯與最近 100 期滾動回測權重；結果只是統計參考，不是中獎機率。</p>
         <div class="forecast-actions">
           <button id="animateDraw" class="button" type="button" disabled><span aria-hidden="true">✦</span> 播放 30 秒落球動畫</button>
           <span id="animationStatus" class="animation-status" role="status">動畫展示參考號碼，不代表實際開獎</span>
@@ -1759,7 +1764,7 @@
 
       <article class="panel number-board-panel">
         <div class="panel-heading">
-          <div><h2>球號分布／遺漏期數</h2><p>每顆球顯示分析範圍內出現次數與距最近一次開出期數；點選可試算組合覆蓋</p></div>
+          <div><h2>模型特徵場／球號分布與遺漏</h2><p>每顆球的頻次、遺漏、間隔與模型信號都會直接投入下一期智慧預測；手動選號可查看其特徵一致性</p></div>
           <span id="numberBoardMeta" class="status"></span>
         </div>
         <div id="numberGrid" class="number-grid"><span class="muted">等待資料同步</span></div>
@@ -1768,7 +1773,7 @@
           <button id="usePrediction" class="small-button" type="button">帶入參考組合</button>
           <button id="clearSelection" class="small-button" type="button">清除選號</button>
         </div>
-        <div id="coverageResult" class="coverage-result">選 6 至 10 個號碼，即可計算它們包含的六碼組合數與理論覆蓋率。這不是中獎保證，也不會自動購買彩券。</div>
+        <div id="coverageResult" class="coverage-result">資料同步後，模型會自動使用 49 顆球的頻次、遺漏、間隔、分布與關聯特徵。</div>
       </article>
 
       <article class="panel">
@@ -1791,6 +1796,7 @@
           <div class="backtest-stat"><span>號碼命中率</span><strong id="backtestRate">—</strong></div>
           <div class="backtest-stat"><span>命中數 / 預測號碼總數</span><strong id="backtestHits">—</strong></div>
           <div class="backtest-stat"><span>每期平均命中主號</span><strong id="backtestAverage">—</strong></div>
+          <div class="backtest-stat"><span>5 個以上主號命中期數</span><strong id="backtestFivePlus">—</strong></div>
           <div class="backtest-stat"><span>隨機選 6 號理論基準</span><strong>12.24%</strong></div>
         </div>
         <p id="backtestNote" class="backtest-note">回測僅描述過去樣本表現，不代表未來表現；六個主號全中機率仍為 1 / 13,983,816。</p>
@@ -1798,7 +1804,7 @@
 
       <article class="panel model-lab">
         <div class="panel-heading">
-          <div><h2>十二項分析技術／十組候選</h2><p>本地演算法交叉評分，依最近 100 期滾動式回測自動調整權重</p></div>
+          <div><h2>智慧預測引擎／單組深度決策</h2><p>本地演算法交叉評分，依最近 100 期滾動式回測自動調整權重；只產生一組最優參考號碼</p></div>
           <span id="modelUpdateStatus" class="status">等待資料同步</span>
         </div>
         <div class="model-grid">
@@ -1807,8 +1813,8 @@
             <div id="modelLeaderboard" class="model-list"><span class="muted">等待資料同步</span></div>
           </div>
           <div>
-            <h3 class="model-subtitle">自動產生的 10 組候選號碼</h3>
-            <div id="candidateSets" class="candidate-list"><span class="muted">等待資料同步</span></div>
+            <h3 class="model-subtitle">下一期智慧決策摘要</h3>
+            <div id="modelDecision" class="model-decision"><span class="muted">等待資料同步</span></div>
           </div>
         </div>
         <div class="technique-list" aria-label="十二種進階分析技術">
@@ -1859,7 +1865,7 @@
         </ul>
       </article>
     </section>
-    <p class="footer">資料會在開啟頁面時同步，頁面保持開啟時每 5 分鐘檢查一次；關閉瀏覽器後不會在背景執行。只向台灣彩券官方 API 讀取，本頁無外部 JavaScript 套件、無個資上傳，統計引擎不接雲端 AI，也不保證中獎。</p>
+    <p class="footer">資料會在開啟頁面時同步，頁面保持開啟時每 5 分鐘檢查一次並重新計算下一期智慧參考；關閉瀏覽器後不會在背景執行。只向台灣彩券官方 API 讀取，本頁無外部 JavaScript 套件、無個資上傳，統計引擎不接雲端 AI，也不保證中獎。五個以上主號命中率 95% 不可由歷史統計證明或保證。</p>
   </main>
 
   <script>
@@ -1869,7 +1875,6 @@
     const START_MONTH = "2007-01";
     const PAGE_SIZE = 1000;
     const HISTORY_PAGE_SIZE = 10;
-    const TOTAL_COMBINATIONS = 13983816;
     const REFRESH_INTERVAL = 5 * 60 * 1000;
     const connection = document.getElementById("connection");
     const refreshButton = document.getElementById("refresh");
@@ -1880,6 +1885,8 @@
     let historyPage = 1;
     let activeNumberCounts = Array(50).fill(0);
     let activeOmissions = Array(50).fill(0);
+    let activeNumberSignals = Array(50).fill(0);
+    let activeFeatureSummary = null;
     let syncing = false;
     let lastSyncTime = 0;
     let animationRunId = 0;
@@ -2109,7 +2116,7 @@
         draws = freshDraws;
         renderDashboard(draws);
         lastSyncTime = Date.now();
-        setSyncMessage("官方資料同步完成 · 格式校驗通過", false);
+        setSyncMessage("官方資料同步完成 · 下一期智慧預測已重算", false);
       } catch (error) {
         setSyncMessage(error.message || "同步失敗，請檢查網路後重試。", true);
         document.getElementById("machineState").textContent =
@@ -2247,7 +2254,8 @@
           value - intervalIndices[number][index]);
         intervalAverage[number] = gaps.length
           ? gaps.reduce((sum, value) => sum + value, 0) / gaps.length : training.length;
-        intervalScore[number] = 1 / (1 + Math.abs(omissions[number - 1] - intervalAverage[number]));
+        intervalScore[number] = Math.min(1,
+          omissions[number - 1] / Math.max(1, intervalAverage[number]));
       }
 
       const base = Array.from({ length: 49 }, (_, index) => {
@@ -2349,87 +2357,218 @@
     function runEngineBacktest(history, selectedWindow) {
       const chronological = history.slice().sort((a, b) => a.date - b.date);
       const firstTest = Math.max(1, chronological.length - 100);
-      const results = Array.from({ length: 12 }, () => ({ matched: 0, tested: 0 }));
+      const results = Array.from({ length: 12 }, () => ({ matched: 0, tested: 0, fivePlus: 0 }));
       for (let index = firstTest; index < chronological.length; index += 1) {
         const target = chronological[index];
         const training = chronological.slice(0, index);
         for (let technique = 0; technique < 12; technique += 1) {
           const picks = calculateTechniqueScores(training, target.date, selectedWindow, technique)
             .slice(0, 6).map((item) => item.number);
-          results[technique].matched += picks.filter((number) => target.numbers.includes(number)).length;
+          const matched = picks.filter((number) => target.numbers.includes(number)).length;
+          results[technique].matched += matched;
+          if (matched >= 5) results[technique].fivePlus += 1;
           results[technique].tested += 6;
         }
       }
       return results;
     }
 
-    function buildCandidateSets(history, selectedWindow, weights) {
-      const chronological = history.slice().sort((a, b) => a.date - b.date);
-      const latest = chronological[chronological.length - 1];
-      const ensemble = calculateTechniqueScores(chronological, latest.date, selectedWindow, 11, weights);
-      const candidates = ensemble.slice(0, 24);
-      const sets = [];
-      const used = new Set();
-      for (let setIndex = 0; setIndex < 10; setIndex += 1) {
-        let seed = (history.length * 7919 + setIndex * 104729) % 2147483647;
-        const random = () => {
-          seed = (seed * 48271) % 2147483647;
-          return seed / 2147483647;
-        };
-        let best = null;
-        for (let attempt = 0; attempt < 80; attempt += 1) {
-          const pool = candidates.map((item) => ({ ...item }));
-          const picked = [];
-          while (picked.length < 6) {
-            const total = pool.reduce((sum, item) => sum + item.score + .02, 0);
-            let cursor = random() * total;
-            let chosenIndex = pool.length - 1;
-            for (let index = 0; index < pool.length; index += 1) {
-              cursor -= pool[index].score + .02;
-              if (cursor <= 0) {
-                chosenIndex = index;
-                break;
-              }
-            }
-            picked.push(pool.splice(chosenIndex, 1)[0]);
-          }
-          picked.sort((a, b) => a.number - b.number);
-          const numbers = picked.map((item) => item.number);
-          const key = numbers.join("-");
-          if (used.has(key)) continue;
-          const oddCount = numbers.filter((number) => number % 2).length;
-          const lowCount = numbers.filter((number) => number <= 24).length;
-          const sum = numbers.reduce((total, number) => total + number, 0);
-          const consecutive = numbers.slice(1).filter((number, index) =>
-            number === numbers[index] + 1).length;
-          const quality = picked.reduce((total, item) => total + item.score, 0) -
-            Math.abs(oddCount - 3) * .08 - Math.abs(lowCount - 3) * .08 -
-            Math.abs(sum - 150) / 100 - consecutive * .04;
-          if (!best || quality > best.quality) best = { numbers, quality };
-        }
-        if (!best) best = { numbers: candidates.slice(0, 6).map((item) => item.number), quality: 0 };
-        used.add(best.numbers.join("-"));
-        sets.push({ numbers: best.numbers, score: best.quality });
-      }
-      return sets;
+    function buildDynamicWeights(history, selectedWindow) {
+      const performances = runEngineBacktest(history, selectedWindow);
+      const rawWeights = performances.slice(0, 11).map((item) => {
+        const drawsTested = item.tested / 6;
+        const hitRate = drawsTested ? item.matched / item.tested : 0;
+        const fivePlusRate = drawsTested ? item.fivePlus / drawsTested : 0;
+        return Math.max(.01, hitRate + fivePlusRate * .35);
+      });
+      const weightSum = rawWeights.reduce((sum, value) => sum + value, 0);
+      return rawWeights.map((value) => value / weightSum);
     }
 
-    function renderModelLab(history, selectedWindow) {
+    function calculateNumberFeatures(training, anchorDate, selectedWindow) {
+      const recent = windowDraws(training, anchorDate, selectedWindow);
+      const lastSeen = Array(50).fill(-1);
+      const intervalIndices = Array.from({ length: 50 }, () => []);
+      const pairCounts = new Map();
+      const tripleCounts = new Map();
+      const pairSupport = Array(50).fill(0);
+      const tripleSupport = Array(50).fill(0);
+
+      training.forEach((draw, index) => {
+        draw.numbers.forEach((number) => {
+          lastSeen[number] = index;
+          intervalIndices[number].push(index);
+        });
+      });
+      const omissions = Array(50).fill(0);
+      for (let number = 1; number <= 49; number += 1) {
+        omissions[number] = lastSeen[number] < 0
+          ? training.length : training.length - 1 - lastSeen[number];
+      }
+      recent.forEach((draw) => {
+        for (let i = 0; i < draw.numbers.length; i += 1) {
+          for (let j = i + 1; j < draw.numbers.length; j += 1) {
+            const pairKey = draw.numbers[i] + "-" + draw.numbers[j];
+            pairCounts.set(pairKey, (pairCounts.get(pairKey) || 0) + 1);
+          }
+          for (let j = i + 1; j < draw.numbers.length; j += 1) {
+            for (let k = j + 1; k < draw.numbers.length; k += 1) {
+              const tripleKey = draw.numbers[i] + "-" + draw.numbers[j] + "-" + draw.numbers[k];
+              tripleCounts.set(tripleKey, (tripleCounts.get(tripleKey) || 0) + 1);
+            }
+          }
+        }
+      });
+      pairCounts.forEach((count, key) => {
+        const parts = key.split("-").map(Number);
+        pairSupport[parts[0]] += count;
+        pairSupport[parts[1]] += count;
+      });
+      tripleCounts.forEach((count, key) => {
+        key.split("-").map(Number).forEach((number) => { tripleSupport[number] += count; });
+      });
+
+      const intervalScore = Array(50).fill(0);
+      for (let number = 1; number <= 49; number += 1) {
+        const gaps = intervalIndices[number].slice(1).map((value, index) =>
+          value - intervalIndices[number][index]);
+        const average = gaps.length
+          ? gaps.reduce((sum, value) => sum + value, 0) / gaps.length : training.length;
+        intervalScore[number] = Math.min(1, omissions[number] / Math.max(1, average));
+      }
+      return {
+        omissions,
+        intervalScore,
+        pairCounts,
+        tripleCounts,
+        pairSupport,
+        tripleSupport,
+        maxOmission: Math.max(1, ...omissions.slice(1))
+      };
+    }
+
+    function buildSmartForecast(history, selectedWindow, weights) {
+      const chronological = history.slice().sort((a, b) => a.date - b.date);
+      const latest = chronological[chronological.length - 1];
+      const ensemble = calculateTechniqueScores(
+        chronological, latest.date, selectedWindow, 11, weights
+      );
+      const normalized = normalizeScores(ensemble);
+      const numberScores = Array(50).fill(0);
+      normalized.forEach((item) => { numberScores[item.number] = item.score; });
+      const features = calculateNumberFeatures(chronological, latest.date, selectedWindow);
+      const maxPairCount = Math.max(1, ...features.pairCounts.values());
+      const maxTripleCount = Math.max(1, ...features.tripleCounts.values());
+      const topPool = ensemble.slice(0, 18);
+      let best = null;
+
+      function scoreCombination(numbers) {
+        const sorted = numbers.slice().sort((a, b) => a - b);
+        let pairScore = 0;
+        let tripleScore = 0;
+        let pairCount = 0;
+        let tripleCount = 0;
+        let omissionSignal = 0;
+        let intervalSignal = 0;
+        let oddCount = 0;
+        let lowCount = 0;
+        let sum = 0;
+        sorted.forEach((number) => {
+          omissionSignal += features.omissions[number] / features.maxOmission;
+          intervalSignal += features.intervalScore[number];
+          if (number % 2) oddCount += 1;
+          if (number <= 24) lowCount += 1;
+          sum += number;
+        });
+        for (let i = 0; i < sorted.length; i += 1) {
+          for (let j = i + 1; j < sorted.length; j += 1) {
+            pairScore += features.pairCounts.get(sorted[i] + "-" + sorted[j]) || 0;
+            pairCount += 1;
+          }
+          for (let j = i + 1; j < sorted.length; j += 1) {
+            for (let k = j + 1; k < sorted.length; k += 1) {
+              tripleScore += features.tripleCounts.get(
+                sorted[i] + "-" + sorted[j] + "-" + sorted[k]
+              ) || 0;
+              tripleCount += 1;
+            }
+          }
+        }
+        const numberSignal = sorted.reduce((total, number) =>
+          total + numberScores[number], 0) / 6;
+        const pairSignal = pairScore / Math.max(1, pairCount * maxPairCount);
+        const tripleSignal = tripleScore / Math.max(1, tripleCount * maxTripleCount);
+        omissionSignal /= 6;
+        intervalSignal /= 6;
+        const oddBalance = 1 - Math.abs(oddCount - 3) / 3;
+        const lowBalance = 1 - Math.abs(lowCount - 3) / 3;
+        const sumBalance = 1 - Math.abs(sum - 150) / 80;
+        const distribution = (oddBalance + lowBalance + sumBalance) / 3;
+        const consecutive = sorted.slice(1).filter((number, index) =>
+          number === sorted[index] + 1).length;
+        const score = numberSignal * .58 + pairSignal * .14 + tripleSignal * .08 +
+          omissionSignal * .08 + intervalSignal * .08 + distribution * .04 -
+          consecutive * .04;
+        return {
+          score,
+          numberSignal,
+          pairSignal,
+          tripleSignal,
+          omissionSignal,
+          intervalSignal,
+          oddCount,
+          lowCount,
+          sum,
+          distribution
+        };
+      }
+
+      function visit(start, chosen) {
+        if (chosen.length === 6) {
+          const numbers = chosen.map((item) => item.number).sort((a, b) => a - b);
+          const details = scoreCombination(numbers);
+          if (!best || details.score > best.score) {
+            best = { numbers, ...details };
+          }
+          return;
+        }
+        const needed = 6 - chosen.length;
+        for (let index = start; index <= topPool.length - needed; index += 1) {
+          visit(index + 1, chosen.concat(topPool[index]));
+        }
+      }
+      visit(0, []);
+
+      return {
+        numbers: best.numbers,
+        numberSignals: numberScores,
+        featureSummary: {
+          modelScore: best.score,
+          numberSignal: best.numberSignal,
+          pairSignal: best.pairSignal,
+          tripleSignal: best.tripleSignal,
+          omissionSignal: best.omissionSignal,
+          intervalSignal: best.intervalSignal,
+          oddCount: best.oddCount,
+          lowCount: best.lowCount,
+          sum: best.sum,
+          distribution: best.distribution
+        }
+      };
+    }
+
+    function renderModelLab(history, selectedWindow, dynamicWeights, smart) {
       const techniqueNames = [
         "貝葉斯機率模型", "指數加權移動平均", "馬可夫狀態分析", "蒙地卡羅模擬",
         "隨機森林模型", "XGBoost 模型", "頻率分布檢定", "間隔週期分析",
         "兩碼關聯分析", "三碼關聯分析", "組合最佳化演算法", "滾動式回測"
       ];
       const performances = runEngineBacktest(history, selectedWindow);
-      const rawWeights = performances.slice(0, 11).map((item) => item.tested
-        ? item.matched / item.tested + .01 : .01);
-      const weightSum = rawWeights.reduce((sum, value) => sum + value, 0);
-      const weights = rawWeights.map((value) => value / weightSum);
       const ranked = performances.map((item, index) => ({
         engineIndex: index,
         name: techniqueNames[index],
         hitRate: item.tested ? item.matched / item.tested * 100 : 0,
-        weight: index === 11 ? 1 : weights[index]
+        weight: index === 11 ? 1 : dynamicWeights[index]
       })).sort((a, b) => b.hitRate - a.hitRate);
 
       document.getElementById("modelLeaderboard").innerHTML = ranked.map((item, index) =>
@@ -2440,13 +2579,21 @@
         "</span></div>"
       ).join("");
 
-      const candidateSets = buildCandidateSets(history, selectedWindow, weights);
-      document.getElementById("candidateSets").innerHTML = candidateSets.map((set, index) =>
-        '<div class="candidate-set"><strong>候選 ' + String(index + 1).padStart(2, "0") +
-        '</strong><div class="candidate-balls">' +
-        set.numbers.map((number) => "<span>" + String(number).padStart(2, "0") + "</span>").join("") +
-        '</div><span class="candidate-score">' + (set.score * 100).toFixed(1) + ' 分</span></div>'
-      ).join("");
+      document.getElementById("modelDecision").innerHTML =
+        '<strong>單組智慧參考 · 模型分數 ' +
+        (smart.featureSummary.modelScore * 100).toFixed(1) +
+        '</strong><div class="decision-balls">' +
+        smart.numbers.map((number) => "<span>" + String(number).padStart(2, "0") + "</span>").join("") +
+        '</div><p>號碼信號 ' + (smart.featureSummary.numberSignal * 100).toFixed(1) +
+        '% · 遺漏信號 ' + (smart.featureSummary.omissionSignal * 100).toFixed(1) +
+        '% · 間隔信號 ' + (smart.featureSummary.intervalSignal * 100).toFixed(1) +
+        '%</p><p>兩碼關聯 ' + (smart.featureSummary.pairSignal * 100).toFixed(1) +
+        '% · 三碼關聯 ' + (smart.featureSummary.tripleSignal * 100).toFixed(1) +
+        '% · 分布一致性 ' + (smart.featureSummary.distribution * 100).toFixed(1) +
+        '%</p><p>奇偶 ' + smart.featureSummary.oddCount + "/" +
+        (6 - smart.featureSummary.oddCount) + " · 大小 " +
+        smart.featureSummary.lowCount + "/" + (6 - smart.featureSummary.lowCount) +
+        " · 和值 " + smart.featureSummary.sum + "</p>";
       document.getElementById("modelUpdateStatus").textContent =
         "已依最近 " + Math.min(100, history.length - 1) + " 期回測自動調整權重";
     }
@@ -2456,66 +2603,68 @@
       const firstTest = Math.max(1, chronological.length - 100);
       let testedDraws = 0;
       let matchedNumbers = 0;
+      let fivePlus = 0;
+      let weights = null;
       for (let index = firstTest; index < chronological.length; index += 1) {
         const target = chronological[index];
         const training = chronological.slice(0, index);
-        const picks = calculateScores(training, target.date, selectedWindow)
-          .slice(0, 6).map((item) => item.number);
-        matchedNumbers += picks.filter((number) => target.numbers.includes(number)).length;
+        if (!weights || (index - firstTest) % 10 === 0) {
+          weights = buildDynamicWeights(training, selectedWindow);
+        }
+        const picks = buildSmartForecast(training, selectedWindow, weights).numbers;
+        const matched = picks.filter((number) => target.numbers.includes(number)).length;
+        matchedNumbers += matched;
+        if (matched >= 5) fivePlus += 1;
         testedDraws += 1;
       }
-      return { testedDraws, matchedNumbers };
-    }
-
-    function combinationCount(numberCount, chooseCount) {
-      if (numberCount < chooseCount) return 0;
-      let result = 1;
-      for (let index = 1; index <= chooseCount; index += 1) {
-        result = result * (numberCount - index + 1) / index;
-      }
-      return Math.round(result);
+      return { testedDraws, matchedNumbers, fivePlus };
     }
 
     function renderNumberGrid() {
-      const maxCount = Math.max(1, ...activeNumberCounts.slice(1));
       document.getElementById("numberGrid").innerHTML = Array.from({ length: 49 }, (_, index) => {
         const number = index + 1;
         const count = activeNumberCounts[number];
         const omission = activeOmissions[number];
-        const ratio = count / maxCount;
-        const heat = ratio >= .75 ? 3 : ratio >= .5 ? 2 : ratio >= .25 ? 1 : 0;
+        const signal = activeNumberSignals[number];
+        const heat = signal >= .75 ? 3 : signal >= .5 ? 2 : signal >= .25 ? 1 : 0;
         const selected = selectedNumbers.has(number);
         const label = String(number).padStart(2, "0");
         return '<button class="number-tile heat-' + heat + (selected ? " selected" : "") +
           '" type="button" data-number="' + number + '" aria-pressed="' + selected +
           '" title="號碼 ' + label + '：分析期出現 ' + count + ' 次，距最近開出 ' + omission +
-          ' 期"><strong>' + label + "</strong><small>" + count + " 次</small><small>遺漏 " +
-          omission + " 期</small></button>";
+          ' 期，模型信號 ' + (signal * 100).toFixed(1) +
+          '%"><strong>' + label + "</strong><small>" + count +
+          " 次</small><small>遺漏 " + omission +
+          " 期</small><small>信號 " + (signal * 100).toFixed(1) +
+          "%</small></button>";
       }).join("");
       document.getElementById("selectionCount").textContent =
         "已選 " + selectedNumbers.size + " / 10 個號碼";
     }
 
-    function renderCoverage() {
-      const count = selectedNumbers.size;
-      const combinations = combinationCount(count, 6);
-      if (count < 6) {
+    function renderFeatureResult() {
+      const source = selectedNumbers.size ? "手動選號" : "自動智慧參考";
+      const numbers = selectedNumbers.size
+        ? Array.from(selectedNumbers).sort((a, b) => a - b)
+        : forecastNumbers;
+      if (!numbers.length) {
         document.getElementById("coverageResult").textContent =
-          "再選 " + (6 - count) + " 個號碼即可計算六碼組合覆蓋率。選號不會預測或保證中獎。";
+          "資料同步後，模型會自動使用 49 顆球的頻次、遺漏、間隔、分布與關聯特徵。";
         return;
       }
-      const odds = TOTAL_COMBINATIONS / combinations;
-      const rate = combinations / TOTAL_COMBINATIONS * 100;
-      const selected = selectedNumbers;
-      const historicalHits = draws.filter((draw) =>
-        draw.numbers.every((number) => selected.has(number))
-      ).length;
+      const signalAverage = numbers.reduce((sum, number) =>
+        sum + activeNumberSignals[number], 0) / numbers.length;
+      const omissionAverage = numbers.reduce((sum, number) =>
+        sum + activeOmissions[number], 0) / numbers.length;
+      const oddCount = numbers.filter((number) => number % 2).length;
+      const lowCount = numbers.filter((number) => number <= 24).length;
+      const sum = numbers.reduce((total, number) => total + number, 0);
       document.getElementById("coverageResult").textContent =
-        count + " 個選號可形成 " + combinations.toLocaleString("zh-TW") +
-        " 組互異六碼組合；理論頭獎組合覆蓋率 " + rate.toFixed(6) +
-        "%（約 1 / " + Math.round(odds).toLocaleString("zh-TW") +
-        "）。歷史上有 " + historicalHits +
-        " 期的六個主號全落在此範圍；過去紀錄不代表未來，且未計算購買成本。";
+        source + "：模型信號平均 " + (signalAverage * 100).toFixed(1) +
+        "%；遺漏期數平均 " + omissionAverage.toFixed(1) +
+        " 期；奇偶 " + oddCount + "/" + (numbers.length - oddCount) +
+        "；大小 " + lowCount + "/" + (numbers.length - lowCount) +
+        "；和值 " + sum + "。此結果會連結到智慧預測，不是中獎保證。";
     }
 
     function renderHistogram(title, labels, counts) {
@@ -2623,9 +2772,13 @@
         }
       });
 
+      const dynamicWeights = buildDynamicWeights(history, selectedWindow);
+      const smart = buildSmartForecast(history, selectedWindow, dynamicWeights);
       const scores = calculateScores(history, new Date(), selectedWindow);
-      const prediction = scores.slice(0, 6).map((item) => item.number).sort((a, b) => a - b);
+      const prediction = smart.numbers;
       forecastNumbers = prediction;
+      activeNumberSignals = smart.numberSignals;
+      activeFeatureSummary = smart.featureSummary;
       const hottest = scores.slice().sort((a, b) => a.recentCount - b.recentCount || a.number - b.number);
       const coldest = hottest.slice(0, 5);
       const hotNumbers = hottest.slice(-5).reverse();
@@ -2635,7 +2788,7 @@
 
       document.getElementById("forecastBalls").innerHTML = prediction
         .map((number) => '<span class="ball">' + number + "</span>").join("");
-      document.getElementById("machineState").textContent = "資料已載入 · 模擬待命";
+      document.getElementById("machineState").textContent = "智慧模型已載入 · 模擬待命";
       document.getElementById("animateDraw").disabled = false;
       document.getElementById("animationStatus").textContent = "動畫展示參考號碼，不代表實際開獎";
       document.getElementById("drawCount").textContent = history.length.toLocaleString("zh-TW") + " 期";
@@ -2665,7 +2818,7 @@
       activeNumberCounts = countsRecent;
       activeOmissions = omissions;
       renderNumberGrid();
-      renderCoverage();
+      renderFeatureResult();
 
       document.getElementById("distribution").innerHTML =
         '<div class="distribution-item"><span>奇數 / 偶數（每期平均）</span><strong>' +
@@ -2699,8 +2852,10 @@
         : "可用回測樣本不足";
       if (history.length > 1) {
         const latestTraining = history.slice(1);
-        const previousPrediction = calculateScores(latestTraining, latest.date, selectedWindow)
-          .slice(0, 6).map((item) => item.number);
+        const previousWeights = buildDynamicWeights(latestTraining, selectedWindow);
+        const previousPrediction = buildSmartForecast(
+          latestTraining, selectedWindow, previousWeights
+        ).numbers;
         const latestMatches = previousPrediction.filter((number) => latest.numbers.includes(number));
         document.getElementById("lastDrawHitRate").textContent =
           (latestMatches.length / 6 * 100).toFixed(1) + "%";
@@ -2716,11 +2871,15 @@
       document.getElementById("backtestAverage").textContent = backtest.testedDraws
         ? (backtest.matchedNumbers / backtest.testedDraws).toFixed(2) + " / 6"
         : "—";
+      document.getElementById("backtestFivePlus").textContent = backtest.testedDraws
+        ? backtest.fivePlus + " / " + backtest.testedDraws +
+          "（" + (backtest.fivePlus / backtest.testedDraws * 100).toFixed(2) + "%）"
+        : "—";
       document.getElementById("backtestNote").textContent =
         "回測範圍為最近 " + backtest.testedDraws +
-        " 期，預測每次只使用該期以前的資料；隨機選 6 號的號碼命中率理論基準約 12.24%。" +
+        " 期，預測每次只使用該期以前的資料；五個以上主號命中是極低機率事件，95% 目標無法由歷史統計證明或保證。" +
         "回測只描述過去樣本，不代表未來表現，也不能保證中獎。";
-      renderModelLab(history, selectedWindow);
+      renderModelLab(history, selectedWindow, dynamicWeights, smart);
       renderHistoryPage();
       document.getElementById("updatedAt").textContent = "同步時間 " +
         new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
@@ -2763,17 +2922,17 @@
         return;
       } else selectedNumbers.add(number);
       renderNumberGrid();
-      renderCoverage();
+      renderFeatureResult();
     });
     document.getElementById("usePrediction").addEventListener("click", () => {
       selectedNumbers = new Set(forecastNumbers);
       renderNumberGrid();
-      renderCoverage();
+      renderFeatureResult();
     });
     document.getElementById("clearSelection").addEventListener("click", () => {
       selectedNumbers.clear();
       renderNumberGrid();
-      renderCoverage();
+      renderFeatureResult();
     });
     document.getElementById("historyFilter").addEventListener("submit", (event) => {
       event.preventDefault();
