@@ -12,7 +12,13 @@ async function fetchPage(pageNum, endMonth) {
     pageNum: String(pageNum),
     pageSize: String(PAGE_SIZE)
   }).toString();
-  const response = await fetch(url);
+  const response = await fetch(url, {
+    headers: {
+      Accept: "application/json",
+      Referer: "https://www.taiwanlottery.com/lotto/history/history_result/",
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
+    }
+  });
   if (!response.ok) throw new Error(`官方資料服務回應 HTTP ${response.status}`);
   const data = await response.json();
   if (data.rtCode !== 0 || !data.content) {
